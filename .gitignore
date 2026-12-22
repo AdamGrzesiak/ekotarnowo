@@ -47,7 +47,10 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Node.js hosting dependencies
+# Node.js hosting dependencies & Firebase web config
 node_modules/
 .env*
+firebase-applet-config.json
+hosting/firebase-applet-config.json
+
 
