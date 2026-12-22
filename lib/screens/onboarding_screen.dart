@@ -307,7 +307,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 'Włącz powiadomienia',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
-              subtitle: const Text('Przypominaj o terminach przed godz. 7:00'),
               secondary: Icon(
                 Icons.notifications_active_rounded,
                 color: scheme.primary,
@@ -323,7 +322,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Jak wcześnie przypomnieć?',
+                      'Kiedy przypomnieć?',
                       style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                     ),
                     const SizedBox(height: 10),
@@ -335,37 +334,55 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           0 => 'W dniu odbioru',
                           1 => '1 dzień przed',
                           2 => '2 dni przed',
-                          3 => '3 dni przed',
-                          _ => '7 dni przed',
+                          _ => '3 dni przed',
                         };
                         return ChoiceChip(
                           label: Text(label),
                           selected: _notifConfig.daysBefore == days,
-                          onSelected: (_) => setState(
-                            () => _notifConfig =
-                                _notifConfig.copyWith(daysBefore: days),
-                          ),
+                          onSelected: (_) => setState(() {
+                            int nextHour = _notifConfig.hour;
+                            int nextMinute = _notifConfig.minute;
+                            if (days == 0 && nextHour >= 7) {
+                              nextHour = 6;
+                              nextMinute = 0;
+                            } else if (days > 0 && _notifConfig.daysBefore == 0 && nextHour < 7) {
+                              nextHour = 19;
+                              nextMinute = 0;
+                            }
+                            _notifConfig = _notifConfig.copyWith(
+                              daysBefore: days,
+                              hour: nextHour,
+                              minute: nextMinute,
+                            );
+                          }),
                         );
                       }).toList(),
                     ),
                     const Divider(height: 24),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              const Text(
                                 'Godzina powiadomienia',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 14,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
-                                'Np. wieczorem przed wystawieniem kubła',
-                                style: TextStyle(fontSize: 12),
+                                _notifConfig.daysBefore == 0
+                                    ? 'Rano przed wywozem (pojemniki do 7:00)'
+                                    : 'Np. wieczorem przed wystawieniem kubła',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: (_notifConfig.daysBefore == 0 && _notifConfig.hour >= 7)
+                                      ? const Color(0xFFB45309)
+                                      : scheme.onSurfaceVariant,
+                                ),
                               ),
                             ],
                           ),
@@ -383,47 +400,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                       ],
                     ),
-                    const Divider(height: 24),
-                    const Text(
-                      'Jak często ponawiać przypomnienie?',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: RepeatFrequency.values.map((freq) {
-                        return ChoiceChip(
-                          label: Text(freq.label),
-                          selected: _notifConfig.repeatFrequency == freq,
-                          onSelected: (_) => setState(
-                            () => _notifConfig =
-                                _notifConfig.copyWith(repeatFrequency: freq),
-                          ),
-                        );
-                      }).toList(),
-                    ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            Card(
-              child: SwitchListTile(
-                value: _notifConfig.morningOfReminder,
-                onChanged: (v) => setState(
-                  () => _notifConfig = _notifConfig.copyWith(morningOfReminder: v),
+            if (_notifConfig.daysBefore > 0) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: SwitchListTile(
+                  value: _notifConfig.morningOfReminder,
+                  onChanged: (v) => setState(
+                    () => _notifConfig = _notifConfig.copyWith(morningOfReminder: v),
+                  ),
+                  title: const Text(
+                    'Poranny alert w dniu odbioru',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  ),
+                  subtitle: Text(
+                    'Dodatkowo o ${_notifConfig.formattedMorningTime}',
+                  ),
+                  secondary: const Icon(Icons.wb_sunny_outlined),
                 ),
-                title: const Text(
-                  'Poranny alert w dniu odbioru',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                ),
-                subtitle: Text(
-                  'Dodatkowe przypomnienie o ${_notifConfig.formattedMorningTime} (przed 7:00)',
-                ),
-                secondary: const Icon(Icons.wb_sunny_outlined),
               ),
-            ),
+            ],
           ],
         ],
       ),

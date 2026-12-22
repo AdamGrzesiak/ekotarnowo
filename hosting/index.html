@@ -639,9 +639,9 @@
 
       document.getElementById('k-ver').textContent = ds.version;
       document.getElementById('k-year').textContent = `Rok ${ds.year}`;
-      document.getElementById('k-src').textContent = data.storage === 'firestore' ? 'Firestore' : 'Wbudowany';
+      document.getElementById('k-src').textContent = data.storage === 'firestore' ? 'Hostowany JSON' : 'Kopia zapasowa';
       document.getElementById('k-pub').textContent = data.publishedAt
-        ? `Ostatnio: ${data.publishedAt.replace('T', ' ').replace('Z', ' UTC')}`
+        ? `Firestore · ${data.publishedAt.replace('T', ' ').replace('Z', ' UTC')}`
         : 'Domyślny plik startowy';
       document.getElementById('k-loc').textContent = ds.locations.length;
       document.getElementById('k-ann').textContent = (ds.announcements || []).length;

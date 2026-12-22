@@ -29,8 +29,8 @@ class HomeWidgetService {
         : (schedule.isNotEmpty ? [schedule.last] : <CollectionDay>[]);
 
     final first = list.isNotEmpty ? list[0] : null;
-    final second = list.length > 1 && config.showThreePickups ? list[1] : null;
-    final third = list.length > 2 && config.showThreePickups ? list[2] : null;
+    final second = !config.compactSize && list.length > 1 ? list[1] : null;
+    final third = !config.compactSize && list.length > 2 ? list[2] : null;
 
     final countdown = first != null && config.showCountdown && !first.date.isBefore(today)
         ? TpKom2026Data.formatRelativeDays(
@@ -41,15 +41,16 @@ class HomeWidgetService {
     try {
       await HomeWidget.setAppGroupId(appGroupId);
       await HomeWidget.saveWidgetData<String>('location_title', locationLabel);
+      await HomeWidget.saveWidgetData<bool>('compact_mode', config.compactSize);
       await HomeWidget.saveWidgetData<String>(
         'next_title',
-        first?.summaryLabel() ?? 'Brak nadchodzących terminów',
+        first?.summaryLabel() ?? 'Brak kolejnych terminów',
       );
       await HomeWidget.saveWidgetData<String>(
         'next_date',
         first != null
-            ? '${TpKom2026Data.formatPolishDate(first.date, withYear: false)} · do 7:00'
-            : 'Harmonogram 2026',
+            ? TpKom2026Data.formatPolishDate(first.date, withYear: false)
+            : '',
       );
       await HomeWidget.saveWidgetData<String>('next_countdown', countdown);
       await HomeWidget.saveWidgetData<String>(

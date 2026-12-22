@@ -21,29 +21,41 @@ class EkoTarnowoWidgetProvider : AppWidgetProvider() {
             )
             val views = RemoteViews(context.packageName, R.layout.eko_tarnowo_widget).apply {
                 val location = widgetData.getString("location_title", "Tarnowo Podgórne")
-                val nextTitle = widgetData.getString("next_title", "Skonfiguruj w aplikacji")
-                val nextDate = widgetData.getString("next_date", "Otwórz EkoTarnowo")
+                val nextTitle = widgetData.getString("next_title", "Otwórz EkoTarnowo")
+                val nextDate = widgetData.getString("next_date", "")
                 val nextCountdown = widgetData.getString("next_countdown", "")
                 val secondLine = widgetData.getString("second_line", "")
                 val thirdLine = widgetData.getString("third_line", "")
+                val compactMode = widgetData.getBoolean("compact_mode", false)
 
                 setTextViewText(R.id.widget_location, location)
                 setTextViewText(R.id.widget_next_title, nextTitle)
                 setTextViewText(R.id.widget_next_date, nextDate)
-                setTextViewText(R.id.widget_countdown, nextCountdown)
 
-                if (secondLine.isNullOrEmpty()) {
-                    setViewVisibility(R.id.widget_second_line, View.GONE)
+                if (nextCountdown.isNullOrEmpty()) {
+                    setViewVisibility(R.id.widget_countdown, View.GONE)
                 } else {
-                    setViewVisibility(R.id.widget_second_line, View.VISIBLE)
-                    setTextViewText(R.id.widget_second_line, secondLine)
+                    setViewVisibility(R.id.widget_countdown, View.VISIBLE)
+                    setTextViewText(R.id.widget_countdown, nextCountdown)
                 }
 
-                if (thirdLine.isNullOrEmpty()) {
-                    setViewVisibility(R.id.widget_third_line, View.GONE)
+                val hasExtra = !compactMode && (!secondLine.isNullOrEmpty() || !thirdLine.isNullOrEmpty())
+                if (!hasExtra) {
+                    setViewVisibility(R.id.widget_extra_box, View.GONE)
                 } else {
-                    setViewVisibility(R.id.widget_third_line, View.VISIBLE)
-                    setTextViewText(R.id.widget_third_line, thirdLine)
+                    setViewVisibility(R.id.widget_extra_box, View.VISIBLE)
+                    if (secondLine.isNullOrEmpty()) {
+                        setViewVisibility(R.id.widget_second_line, View.GONE)
+                    } else {
+                        setViewVisibility(R.id.widget_second_line, View.VISIBLE)
+                        setTextViewText(R.id.widget_second_line, secondLine)
+                    }
+                    if (thirdLine.isNullOrEmpty()) {
+                        setViewVisibility(R.id.widget_third_line, View.GONE)
+                    } else {
+                        setViewVisibility(R.id.widget_third_line, View.VISIBLE)
+                        setTextViewText(R.id.widget_third_line, thirdLine)
+                    }
                 }
 
                 val launchIntent = Intent(context, MainActivity::class.java)

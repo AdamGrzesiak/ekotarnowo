@@ -90,17 +90,41 @@ class MoreScreen extends StatelessWidget {
           Card(
             child: Column(
               children: [
-                SwitchListTile(
-                  value: wCfg.showThreePickups,
-                  onChanged: (v) => appState
-                      .updateWidgetConfig(wCfg.copyWith(showThreePickups: v)),
-                  title: const Text(
-                    'Pokaż 3 najbliższe odbiory',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                  ),
-                  subtitle: const Text(
-                    'Wyświetl dwa kolejne terminy pod głównym odliczaniem',
-                    style: TextStyle(fontSize: 12),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Tryb widżetu',
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<bool>(
+                          segments: const [
+                            ButtonSegment<bool>(
+                              value: false,
+                              icon: Icon(Icons.view_agenda_outlined, size: 17),
+                              label: Text('Pełny'),
+                            ),
+                            ButtonSegment<bool>(
+                              value: true,
+                              icon: Icon(Icons.crop_square_rounded, size: 17),
+                              label: Text('Kompaktowy'),
+                            ),
+                          ],
+                          selected: {wCfg.compactSize},
+                          onSelectionChanged: (s) => appState.updateWidgetConfig(
+                            wCfg.copyWith(
+                              compactSize: s.first,
+                              showThreePickups: !s.first,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 SwitchListTile(
@@ -109,15 +133,6 @@ class MoreScreen extends StatelessWidget {
                       .updateWidgetConfig(wCfg.copyWith(showCountdown: v)),
                   title: const Text(
                     'Odliczanie dni na widgecie',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                  ),
-                ),
-                SwitchListTile(
-                  value: wCfg.compactSize,
-                  onChanged: (v) =>
-                      appState.updateWidgetConfig(wCfg.copyWith(compactSize: v)),
-                  title: const Text(
-                    'Podgląd kompaktowy (2×2)',
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                   ),
                 ),

@@ -117,23 +117,54 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         return ChoiceChip(
                           label: Text(label),
                           selected: cfg.daysBefore == days,
-                          onSelected: (_) =>
-                              _update(cfg.copyWith(daysBefore: days)),
+                          onSelected: (_) {
+                            int nextHour = cfg.hour;
+                            int nextMinute = cfg.minute;
+                            if (days == 0 && nextHour >= 7) {
+                              nextHour = 6;
+                              nextMinute = 0;
+                            } else if (days > 0 && cfg.daysBefore == 0 && nextHour < 7) {
+                              nextHour = 19;
+                              nextMinute = 0;
+                            }
+                            _update(cfg.copyWith(
+                              daysBefore: days,
+                              hour: nextHour,
+                              minute: nextMinute,
+                            ));
+                          },
                         );
                       }).toList(),
                     ),
                     const Divider(height: 24),
                     Row(
                       children: [
-                        const Expanded(
-                          child: Text(
-                            'Godzina przypomnienia',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14.5,
-                            ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Godzina przypomnienia',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14.5,
+                                ),
+                              ),
+                              if (cfg.daysBefore == 0 && cfg.hour >= 7) ...[
+                                const SizedBox(height: 2),
+                                const Text(
+                                  'W dniu odbioru śmieci odbierane są od 7:00 – ustaw godzinę przed 7:00.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFFB45309),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         FilledButton.tonalIcon(
                           onPressed: () => _pickPrimaryTime(cfg),
                           icon: const Icon(Icons.access_time_rounded, size: 18),
@@ -170,33 +201,35 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         );
                       }).toList(),
                     ),
-                    const Divider(height: 24),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      value: cfg.morningOfReminder,
-                      onChanged: (v) =>
-                          _update(cfg.copyWith(morningOfReminder: v)),
-                      title: const Text(
-                        'Dodatkowo rano w dniu odbioru',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
+                    if (cfg.daysBefore > 0) ...[
+                      const Divider(height: 24),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: cfg.morningOfReminder,
+                        onChanged: (v) =>
+                            _update(cfg.copyWith(morningOfReminder: v)),
+                        title: const Text(
+                          'Dodatkowo rano w dniu odbioru',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
+                        ),
+                        subtitle: Text(
+                          'O godz. ${cfg.formattedMorningTime}',
+                          style: const TextStyle(fontSize: 12.5),
                         ),
                       ),
-                      subtitle: Text(
-                        'O godz. ${cfg.formattedMorningTime} (przed 7:00)',
-                        style: const TextStyle(fontSize: 12.5),
-                      ),
-                    ),
-                    if (cfg.morningOfReminder)
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton.icon(
-                          onPressed: () => _pickMorningTime(cfg),
-                          icon: const Icon(Icons.wb_sunny_outlined, size: 17),
-                          label: Text('Zmień godzinę (${cfg.formattedMorningTime})'),
+                      if (cfg.morningOfReminder)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: () => _pickMorningTime(cfg),
+                            icon: const Icon(Icons.wb_sunny_outlined, size: 17),
+                            label: Text('Zmień godzinę (${cfg.formattedMorningTime})'),
+                          ),
                         ),
-                      ),
+                    ],
                   ],
                 ),
               ),

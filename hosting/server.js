@@ -67,7 +67,8 @@ async function getActiveSchedule(forceRefresh = false) {
   if (db && (forceRefresh || now - lastFirestoreRefreshMs > CACHE_TTL_MS)) {
     lastFirestoreRefreshMs = now;
     try {
-      const snap = await db.collection('schedules').doc('current').get();
+      const ref = db.collection('schedules').doc('current');
+      const snap = await ref.get();
       if (snap.exists) {
         const data = snap.data();
         if (data && typeof data.payloadJson === 'string') {
@@ -80,6 +81,24 @@ async function getActiveSchedule(forceRefresh = false) {
             activePublishedAt = data.publishedAt || null;
           }
         }
+      } else {
+        // Auto-seed Firestore with the initial schedule.json so hosted JSON is always live in Firestore
+        const publishedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+        await ref.set({
+          schemaVersion: bundledScheduleObj.schemaVersion,
+          version: bundledScheduleObj.version,
+          year: bundledScheduleObj.year,
+          updatedAt: bundledScheduleObj.updatedAt,
+          sourceUrl: bundledScheduleObj.sourceUrl,
+          publishedBy: 'system (inicjalizacja)',
+          publishedAt,
+          payloadJson: bundledScheduleRaw,
+        });
+        activeScheduleRaw = bundledScheduleRaw;
+        activeScheduleObj = bundledScheduleObj;
+        activeSource = 'firestore';
+        activePublishedBy = 'system (inicjalizacja)';
+        activePublishedAt = publishedAt;
       }
     } catch (err) {
       console.warn('Firestore refresh fallback to cached schedule:', err.message);

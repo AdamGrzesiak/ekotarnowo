@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import '../data/tpkom_2026_data.dart';
 import '../models/notification_config.dart';
 import '../models/waste_models.dart';
-import 'app_logo.dart';
 
 class HomeWidgetPreviewCard extends StatelessWidget {
   const HomeWidgetPreviewCard({
@@ -21,11 +20,12 @@ class HomeWidgetPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final today = DateTime(now.year, now.month, now.day);
-    final first = upcomingDays.isNotEmpty ? upcomingDays[0] : null;
-    final second = upcomingDays.length > 1 ? upcomingDays[1] : null;
-    final third = upcomingDays.length > 2 ? upcomingDays[2] : null;
+    final future = upcomingDays.where((d) => !d.date.isBefore(today)).toList();
+    final first = future.isNotEmpty ? future[0] : null;
+    final second = future.length > 1 ? future[1] : null;
+    final third = future.length > 2 ? future[2] : null;
 
-    final countdown = first != null && !first.date.isBefore(today)
+    final countdown = first != null
         ? TpKom2026Data.formatRelativeDays(
             TpKom2026Data.dayDifference(today, first.date),
           )
@@ -34,16 +34,16 @@ class HomeWidgetPreviewCard extends StatelessWidget {
     return Center(
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        width: config.compactSize ? 210 : double.infinity,
-        constraints: const BoxConstraints(maxWidth: 360),
-        padding: const EdgeInsets.all(16),
+        width: config.compactSize ? 230 : double.infinity,
+        constraints: const BoxConstraints(maxWidth: 380),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [Color(0xFF0F766E), Color(0xFF134E4A)],
           ),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF0F766E).withValues(alpha: 0.30),
@@ -58,77 +58,83 @@ class HomeWidgetPreviewCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const AppLogo(size: 20, showShadow: false),
-                const SizedBox(width: 7),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'EkoTarnowo',
-                    style: TextStyle(
+                    locationLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
                       color: Color(0xFFCCFBF1),
-                      fontSize: 12,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                if (config.showCountdown && countdown.isNotEmpty)
+                if (config.showCountdown && countdown.isNotEmpty) ...[
+                  const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.24),
                       borderRadius: BorderRadius.circular(99),
+                      border: Border.all(
+                        color: const Color(0xFFFDE68A).withValues(alpha: 0.5),
+                      ),
                     ),
                     child: Text(
                       countdown,
                       style: const TextStyle(
-                        color: Color(0xFFFDE68A),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFFEF08A),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
+                ],
               ],
-            ),
-            const SizedBox(height: 3),
-            Text(
-              locationLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFF99F6E4),
-                fontSize: 11.5,
-              ),
             ),
             const SizedBox(height: 12),
             Text(
-              first?.summaryLabel() ?? 'Brak zaplanowanych odbiorów',
-              maxLines: 1,
+              first?.summaryLabel() ?? 'Brak kolejnych terminów',
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
-                fontSize: 16.5,
+                fontSize: config.compactSize ? 20 : 22,
                 fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
+                letterSpacing: -0.3,
+                height: 1.15,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 5),
             Text(
               first != null
-                  ? '${TpKom2026Data.formatPolishDate(first.date, withYear: false)} · do 7:00'
-                  : 'Harmonogram 2026',
+                  ? TpKom2026Data.formatPolishDate(first.date, withYear: false)
+                  : '',
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.88),
-                fontSize: 12.5,
+                color: Colors.white.withValues(alpha: 0.92),
+                fontSize: 15.5,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            if (!config.compactSize && config.showThreePickups && second != null) ...[
-              const SizedBox(height: 10),
-              Divider(color: Colors.white.withValues(alpha: 0.18), height: 1),
-              const SizedBox(height: 8),
-              _NextMiniRow(day: second),
-              if (third != null) ...[
-                const SizedBox(height: 4),
-                _NextMiniRow(day: third),
-              ],
+            if (!config.compactSize && second != null) ...[
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  children: [
+                    _NextMiniRow(day: second),
+                    if (third != null) ...[
+                      const SizedBox(height: 6),
+                      _NextMiniRow(day: third),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ],
         ),
@@ -147,27 +153,28 @@ class _NextMiniRow extends StatelessWidget {
       children: [
         Icon(
           day.items.first.fraction.icon,
-          size: 13,
+          size: 16,
           color: const Color(0xFF99F6E4),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Text(
           TpKom2026Data.formatShortDate(day.date),
           style: const TextStyle(
-            color: Color(0xFFCCFBF1),
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
+            color: Colors.white,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
             day.summaryLabel(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.82),
-              fontSize: 11.5,
+            style: const TextStyle(
+              color: Color(0xFFCCFBF1),
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
