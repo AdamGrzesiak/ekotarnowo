@@ -168,12 +168,6 @@ class MoreScreen extends StatelessWidget {
                     'Wersja ${appState.dataset.version} (rok ${appState.dataset.year})',
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
-                  subtitle: Text(
-                    appState.isRemoteDataset
-                        ? 'Źródło: ekotarnowo.cloud.run/schedule.json'
-                        : 'Źródło: kopia awaryjna (offline) · połącz z internetem',
-                    style: const TextStyle(fontSize: 12),
-                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
