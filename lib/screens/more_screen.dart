@@ -51,52 +51,6 @@ class MoreScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _editScheduleUrl(BuildContext context) async {
-    final controller = TextEditingController(text: appState.remoteScheduleUrl);
-    final saved = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Adres pliku schedule.json'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Podaj publiczny adres HTTPS pliku schedule.json (np. z Firebase Hosting lub GitHub Pages). Aplikacja pobierze nowe terminy bez aktualizacji ze sklepu.',
-              style: TextStyle(fontSize: 12.5),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                hintText: 'https://twoja-domena.web.app/schedule.json',
-                labelText: 'URL harmonogramu',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Anuluj'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: const Text('Zapisz'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (saved != null) {
-      await appState.setRemoteScheduleUrl(saved);
-      if (saved.isNotEmpty && context.mounted) {
-        await _checkUpdates(context);
-      }
-    }
-  }
-
   Future<void> _callHotline() async {
     final uri = Uri(scheme: 'tel', path: '+48618146430');
     await launchUrl(uri);
@@ -184,10 +138,10 @@ class MoreScreen extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          // 2. OTA Schedule Updates & Background Sync
+          // 2. Schedule Updates (Hosted JSON)
           const _HeaderLabel(
             icon: Icons.cloud_sync_outlined,
-            text: 'Aktualizacje harmonogramu (OTA)',
+            text: 'Aktualizacje harmonogramu',
           ),
           const SizedBox(height: 8),
           Card(
@@ -200,33 +154,17 @@ class MoreScreen extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                   ),
                   subtitle: Text(
-                    '${appState.isRemoteDataset ? "Źródło: zdalny schedule.json" : "Źródło: wbudowany pakiet offline"} · Auto-odświeżanie w tle co 12h',
+                    appState.isRemoteDataset
+                        ? 'Źródło: ekotarnowo.cloud.run/schedule.json'
+                        : 'Źródło: kopia awaryjna (offline) · połącz z internetem',
                     style: const TextStyle(fontSize: 12),
                   ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.link_rounded),
-                  title: const Text(
-                    'Adres zdalnego harmonogramu',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                  ),
-                  subtitle: Text(
-                    appState.remoteScheduleUrl.isEmpty
-                        ? 'Nie ustawiono – kliknij, aby wkleić URL schedule.json'
-                        : appState.remoteScheduleUrl,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.edit_outlined, size: 18),
-                  onTap: () => _editScheduleUrl(context),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
                   child: SizedBox(
                     width: double.infinity,
-                    child: OutlinedButton.icon(
+                    child: FilledButton.tonalIcon(
                       onPressed: appState.checkingUpdates
                           ? null
                           : () => _checkUpdates(context),
@@ -239,8 +177,8 @@ class MoreScreen extends StatelessWidget {
                           : const Icon(Icons.sync_rounded),
                       label: Text(
                         appState.checkingUpdates
-                            ? 'Sprawdzanie aktualizacji...'
-                            : 'Sprawdź aktualizacje harmonogramu',
+                            ? 'Sprawdzanie...'
+                            : 'Sprawdź, czy aktualny',
                       ),
                     ),
                   ),

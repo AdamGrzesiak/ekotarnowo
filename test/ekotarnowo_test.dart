@@ -163,23 +163,24 @@ void main() {
       expect(find.text('Kalendarz'), findsOneWidget);
       expect(find.text('Alerty'), findsOneWidget);
 
-      // Navigate to Notifications tab and verify lead-time & repeat controls
+      // Navigate to Notifications tab and verify simplified controls
       await tester.tap(find.text('Alerty'));
       await tester.pumpAndSettle();
-      expect(find.text('Jak wcześnie przypomnieć?'), findsOneWidget);
-      expect(find.text('Jak często ponawiać przypomnienia?'), findsOneWidget);
+      expect(find.text('Kiedy przypomnieć?'), findsOneWidget);
+      expect(find.text('Częstotliwość'), findsOneWidget);
+      expect(find.text('Symulacja'), findsNothing);
 
-      // Navigate to More tab and verify Home Screen Widget studio & OTA updates
+      // Navigate to More tab and verify Home Screen Widget studio & schedule check button
       await tester.tap(find.text('Więcej'));
       await tester.pumpAndSettle();
       expect(find.text('Widget na ekran główny'), findsOneWidget);
       expect(find.text('Dodaj widget na ekran główny'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('Aktualizacje harmonogramu (OTA)'),
+        find.text('Sprawdź, czy aktualny'),
         250,
         scrollable: find.byType(Scrollable).last,
       );
-      expect(find.text('Aktualizacje harmonogramu (OTA)'), findsOneWidget);
+      expect(find.text('Sprawdź, czy aktualny'), findsOneWidget);
     });
   });
 

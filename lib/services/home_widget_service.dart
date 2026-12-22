@@ -32,12 +32,10 @@ class HomeWidgetService {
     final second = list.length > 1 && config.showThreePickups ? list[1] : null;
     final third = list.length > 2 && config.showThreePickups ? list[2] : null;
 
-    final countdown = first != null && config.showCountdown
-        ? (first.date.isBefore(today)
-            ? 'Ostatni w 2026'
-            : TpKom2026Data.formatRelativeDays(
-                TpKom2026Data.dayDifference(today, first.date),
-              ))
+    final countdown = first != null && config.showCountdown && !first.date.isBefore(today)
+        ? TpKom2026Data.formatRelativeDays(
+            TpKom2026Data.dayDifference(today, first.date),
+          )
         : '';
 
     try {

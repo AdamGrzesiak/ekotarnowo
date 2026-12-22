@@ -4,7 +4,6 @@ import '../models/waste_models.dart';
 import '../services/app_state.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/fraction_badge.dart';
-import '../widgets/location_picker_sheet.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
@@ -18,20 +17,6 @@ class DashboardScreen extends StatelessWidget {
   final ValueChanged<DateTime> onJumpToDate;
   final VoidCallback onOpenNotifications;
 
-  Future<void> _changeLocation(BuildContext context) async {
-    final result = await showLocationPickerSheet(
-      context,
-      currentLocationId: appState.locationId,
-      currentStreetName: appState.streetName,
-    );
-    if (result != null) {
-      await appState.setLocation(
-        result.locationId,
-        streetName: result.streetName,
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -39,9 +24,7 @@ class DashboardScreen extends StatelessWidget {
     final today = DateTime(appState.now.year, appState.now.month, appState.now.day);
     final nextDay = appState.nextCollectionDay;
     final upcoming = appState.upcomingDays;
-    final previewList = upcoming.isNotEmpty
-        ? upcoming.take(5).toList()
-        : appState.schedule.reversed.take(4).toList().reversed.toList();
+    final previewList = upcoming.take(5).toList();
 
     return Scaffold(
       body: SafeArea(
@@ -53,7 +36,7 @@ class DashboardScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Top brand + address bar
+                    // Top brand + notifications button
                     Row(
                       children: [
                         const AppLogo(size: 40, showShadow: false),
@@ -94,72 +77,54 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
 
-                    // Tappable address selector chip
-                    InkWell(
-                      onTap: () => _changeLocation(context),
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 11,
+                    // Read-only chosen locality indicator (change only in Settings)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 11,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.cardTheme.color,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: scheme.outlineVariant.withValues(alpha: 0.7),
                         ),
-                        decoration: BoxDecoration(
-                          color: theme.cardTheme.color,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: scheme.outlineVariant.withValues(alpha: 0.7),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_rounded,
+                            color: scheme.primary,
+                            size: 20,
                           ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.location_on_rounded,
-                              color: scheme.primary,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  appState.displayAddress,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                if (appState.location.note != null)
                                   Text(
-                                    appState.displayAddress,
-                                    maxLines: 1,
+                                    appState.location.note!,
+                                    maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      color: scheme.onSurfaceVariant,
                                     ),
                                   ),
-                                  if (appState.location.note != null)
-                                    Text(
-                                      appState.location.note!,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        color: scheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                ],
-                              ),
+                              ],
                             ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Zmień',
-                              style: TextStyle(
-                                color: scheme.primary,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                              ),
-                            ),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              color: scheme.primary,
-                              size: 18,
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                     if (appState.activeAnnouncements.isNotEmpty) ...[
@@ -218,7 +183,7 @@ class DashboardScreen extends StatelessWidget {
                     const SizedBox(height: 16),
 
                     // Hero Next Collection Card
-                    if (nextDay != null)
+                    if (nextDay != null && !nextDay.date.isBefore(today))
                       _NextCollectionHero(
                         day: nextDay,
                         today: today,
@@ -228,12 +193,12 @@ class DashboardScreen extends StatelessWidget {
 
                     const SizedBox(height: 20),
 
-                    // Per-fraction quick status grid
+                    // Per-type quick status grid
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Terminy wg frakcji',
+                          'Najbliższe odbiory wg rodzaju',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -280,34 +245,46 @@ class DashboardScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          upcoming.isNotEmpty
-                              ? 'Nadchodzące odbiory'
-                              : 'Ostatnie odbiory w 2026',
-                          style: const TextStyle(
+                        const Text(
+                          'Nadchodzące odbiory',
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         TextButton(
                           onPressed: () => onJumpToDate(
-                            nextDay?.date ?? DateTime(2026, 1, 1),
+                            nextDay?.date ?? DateTime(appState.dataset.year, 1, 1),
                           ),
                           child: const Text('Pełny kalendarz'),
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
-                    ...previewList.map(
-                      (day) => Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: _UpcomingDayCard(
-                          day: day,
-                          today: today,
-                          onTap: () => onJumpToDate(day.date),
+                    if (previewList.isEmpty)
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(
+                            'Brak kolejnych terminów w bieżącym harmonogramie (${appState.dataset.year}). Sprawdź aktualizacje w zakładce Więcej.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      ...previewList.map(
+                        (day) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _UpcomingDayCard(
+                            day: day,
+                            today: today,
+                            onTap: () => onJumpToDate(day.date),
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -335,9 +312,7 @@ class _NextCollectionHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final diff = TpKom2026Data.dayDifference(today, day.date);
-    final isPast = diff < 0;
-    final countdownText =
-        isPast ? 'Ostatni w 2026' : TpKom2026Data.formatRelativeDays(diff);
+    final countdownText = TpKom2026Data.formatRelativeDays(diff);
 
     return Material(
       color: Colors.transparent,
@@ -375,9 +350,9 @@ class _NextCollectionHero extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(99),
                     ),
-                    child: Text(
-                      isPast ? 'KONIEC ROKU 2026' : 'NAJBLIŻSZY ODBIÓR',
-                      style: const TextStyle(
+                    child: const Text(
+                      'NAJBLIŻSZY ODBIÓR',
+                      style: TextStyle(
                         color: Color(0xFFCCFBF1),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -386,27 +361,28 @@ class _NextCollectionHero extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B).withValues(alpha: 0.24),
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(
-                        color: const Color(0xFFFDE68A).withValues(alpha: 0.45),
+                  if (diff >= 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.24),
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(
+                          color: const Color(0xFFFDE68A).withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Text(
+                        countdownText,
+                        style: const TextStyle(
+                          color: Color(0xFFFDE68A),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                    child: Text(
-                      countdownText,
-                      style: const TextStyle(
-                        color: Color(0xFFFDE68A),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(height: 14),
@@ -507,15 +483,12 @@ class _FractionSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final diff = day != null ? TpKom2026Data.dayDifference(today, day!.date) : null;
-    final status = diff == null
-        ? 'Wg strefy'
-        : diff < 0
-            ? 'Ostatni w 2026'
-            : TpKom2026Data.formatRelativeDays(diff);
+    final hasUpcoming = diff != null && diff >= 0;
+    final status = hasUpcoming ? TpKom2026Data.formatRelativeDays(diff) : '';
 
     return Card(
       child: InkWell(
-        onTap: onTap,
+        onTap: hasUpcoming ? onTap : null,
         borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -527,16 +500,17 @@ class _FractionSummaryCard extends StatelessWidget {
                 children: [
                   FractionIconCircle(fraction: fraction, size: 32),
                   const Spacer(),
-                  Text(
-                    status,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: (diff != null && diff >= 0 && diff <= 2)
-                          ? scheme.primary
-                          : scheme.onSurfaceVariant,
+                  if (status.isNotEmpty)
+                    Text(
+                      status,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: (diff != null && diff <= 2)
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
                 ],
               ),
               Column(
@@ -554,18 +528,19 @@ class _FractionSummaryCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    day != null
+                    hasUpcoming
                         ? TpKom2026Data.formatPolishDate(
                             day!.date,
                             withWeekday: false,
                             withYear: false,
                           )
-                        : 'Brak w tabeli',
+                        : 'Brak kolejnych',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
+                    style: TextStyle(
+                      fontSize: hasUpcoming ? 15 : 13.5,
                       fontWeight: FontWeight.w800,
+                      color: hasUpcoming ? null : scheme.onSurfaceVariant,
                     ),
                   ),
                 ],

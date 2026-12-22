@@ -143,6 +143,7 @@ class ScheduleSyncService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_kLastCheckedIso, now.toIso8601String());
 
+      final wasRemote = prefs.getBool(_kIsRemoteSource) ?? false;
       final isNewer = remote.isNewerThan(current.version);
       final hasDifferentContent = remote.encode() != current.encode();
 
@@ -157,11 +158,17 @@ class ScheduleSyncService {
         );
       }
 
+      // Even if version matches bundled data, switch source to hosted JSON
+      if (!wasRemote || hasDifferentContent) {
+        await prefs.setString(_kCachedScheduleJson, remote.encode());
+        await prefs.setBool(_kIsRemoteSource, true);
+      }
+
       return ScheduleSyncResult(
         status: ScheduleSyncStatus.upToDate,
-        dataset: current,
+        dataset: remote,
         checkedAt: now,
-        message: 'Masz już najnowszą wersję harmonogramu (${current.version}).',
+        message: 'Harmonogram jest aktualny (wersja ${remote.version}).',
       );
     } catch (e) {
       return ScheduleSyncResult(

@@ -129,7 +129,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   label: Text(
                     _hasPickedLocation
                         ? 'Dalej: Ustaw powiadomienia'
-                        : 'Wybierz miejscowość lub ulicę powyżej',
+                        : 'Wybierz miejscowość powyżej',
                   ),
                 )
               else
@@ -171,7 +171,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Harmonogram odbioru odpadów 2026\ndla Gminy Tarnowo Podgórne',
+            'Harmonogram odbioru odpadów ${widget.appState.dataset.year}\ndla Gminy Tarnowo Podgórne',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -181,16 +181,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           const SizedBox(height: 28),
           _FeatureHighlightRow(
             icon: Icons.location_on_outlined,
-            title: 'Jednorazowa konfiguracja adresu',
+            title: 'Jednorazowy wybór miejscowości',
             subtitle:
-                'Wybierz miejscowość lub konkretną ulicę (107 ulic Tarnowa Podgórnego), a aplikacja zapamięta Twój harmonogram.',
+                'Wybierz swoją miejscowość, a aplikacja zapamięta Twój harmonogram. Zmiana będzie zawsze dostępna w ustawieniach.',
           ),
           const SizedBox(height: 12),
           _FeatureHighlightRow(
             icon: Icons.notifications_active_outlined,
-            title: 'Inteligentne przypomnienia',
+            title: 'Przypomnienia o odbiorach',
             subtitle:
-                'Ustaw z jakim wyprzedzeniem i jak często chcesz dostawać alerty przed wystawieniem pojemników do 7:00.',
+                'Ustaw z jakim wyprzedzeniem i o której godzinie chcesz dostawać powiadomienia przed wystawieniem pojemników do 7:00.',
           ),
           const SizedBox(height: 12),
           _FeatureHighlightRow(
@@ -208,9 +208,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final pickedLoc = TpKom2026Data.findById(_selectedLocationId);
-    final pickedLabel = _selectedStreet != null
-        ? 'Tarnowo Podgórne – ul. $_selectedStreet'
-        : pickedLoc.shortName;
+    final pickedLabel = pickedLoc.shortName;
 
     return Column(
       key: const ValueKey('step_1'),
@@ -225,7 +223,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Wybierz miejscowość lub wpisz nazwę swojej ulicy. Zawsze możesz to później zmienić w ustawieniach.',
+          'Wybierz miejscowość. Zawsze możesz ją później zmienić w ustawieniach.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -261,11 +259,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         Expanded(
           child: LocationPickerView(
             selectedLocationId: _hasPickedLocation ? _selectedLocationId : '',
-            selectedStreetName: _selectedStreet,
             onSelected: (res) {
               setState(() {
                 _selectedLocationId = res.locationId;
-                _selectedStreet = res.streetName;
+                _selectedStreet = null;
                 _hasPickedLocation = true;
               });
             },
@@ -278,7 +275,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buildNotificationsStep(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    const leadOptions = [0, 1, 2, 3, 7];
+    const leadOptions = [0, 1, 2, 3];
 
     return SingleChildScrollView(
       key: const ValueKey('step_2'),
@@ -294,7 +291,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Ustaw wstępny rytm powiadomień. W zakładce Alerty dostosujesz także powtarzanie i wybrane frakcje.',
+            'Ustaw wstępne przypomnienia. W zakładce Alerty w każdej chwili dostosujesz je oraz wybrane rodzaje odpadów.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
             ),

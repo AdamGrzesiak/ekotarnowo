@@ -99,11 +99,10 @@ class AppState extends ChangeNotifier {
   CollectionDay? nextForFraction(WasteFraction fraction) {
     final today = DateTime(now.year, now.month, now.day);
     final matches = _schedule.where((d) => d.hasFraction(fraction)).toList();
-    if (matches.isEmpty) return null;
     for (final m in matches) {
       if (!m.date.isBefore(today)) return m;
     }
-    return matches.last;
+    return null;
   }
 
   Future<void> load() async {
@@ -132,13 +131,15 @@ class AppState extends ChangeNotifier {
 
     if (_onboardingCompleted) {
       await _syncBackgroundServices();
-      // Silently check for OTA updates if a remote URL is configured and >6h elapsed
-      if (autoCheckUpdates &&
-          _remoteScheduleUrl.isNotEmpty &&
-          (_lastCheckedAt == null ||
-              DateTime.now().difference(_lastCheckedAt!).inHours >= 6)) {
-        checkForScheduleUpdates(silent: true);
-      }
+    }
+
+    // Fetch hosted JSON on startup if not yet on hosted source or >6h elapsed
+    if (autoCheckUpdates &&
+        _remoteScheduleUrl.isNotEmpty &&
+        (!_isRemoteDataset ||
+            _lastCheckedAt == null ||
+            DateTime.now().difference(_lastCheckedAt!).inHours >= 6)) {
+      checkForScheduleUpdates(silent: true);
     }
   }
 
@@ -169,11 +170,14 @@ class AppState extends ChangeNotifier {
         forceApply: forceApply,
       );
       _lastCheckedAt = await ScheduleSyncService.instance.getLastCheckedAt();
-      if (result.status == ScheduleSyncStatus.updated) {
+      _isRemoteDataset = await ScheduleSyncService.instance.isUsingRemoteDataset();
+      if (result.status == ScheduleSyncStatus.updated ||
+          result.status == ScheduleSyncStatus.upToDate) {
         _dataset = result.dataset;
-        _isRemoteDataset = true;
         _rebuildSchedule();
-        await _syncBackgroundServices();
+        if (_onboardingCompleted) {
+          await _syncBackgroundServices();
+        }
       }
       return result;
     } finally {

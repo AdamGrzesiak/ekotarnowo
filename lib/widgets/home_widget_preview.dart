@@ -25,12 +25,10 @@ class HomeWidgetPreviewCard extends StatelessWidget {
     final second = upcomingDays.length > 1 ? upcomingDays[1] : null;
     final third = upcomingDays.length > 2 ? upcomingDays[2] : null;
 
-    final countdown = first != null
-        ? (first.date.isBefore(today)
-            ? 'Ostatni w 2026'
-            : TpKom2026Data.formatRelativeDays(
-                TpKom2026Data.dayDifference(today, first.date),
-              ))
+    final countdown = first != null && !first.date.isBefore(today)
+        ? TpKom2026Data.formatRelativeDays(
+            TpKom2026Data.dayDifference(today, first.date),
+          )
         : '';
 
     return Center(

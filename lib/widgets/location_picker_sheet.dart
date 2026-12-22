@@ -43,7 +43,9 @@ class _LocationPickerViewState extends State<LocationPickerView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final results = TpKom2026Data.search(_query);
+    final results = TpKom2026Data.search(_query)
+        .where((entry) => !entry.isStreet)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,7 +55,7 @@ class _LocationPickerViewState extends State<LocationPickerView> {
           onChanged: (val) => setState(() => _query = val),
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: 'Wpisz miejscowość lub ulicę (np. Makowa, Baranowo)...',
+            hintText: 'Wpisz miejscowość (np. Lusowo, Baranowo)...',
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: _query.isNotEmpty
                 ? IconButton(
@@ -77,8 +79,7 @@ class _LocationPickerViewState extends State<LocationPickerView> {
               itemBuilder: (context, index) {
                 final id = TpKom2026Data.popularLocationIds[index];
                 final loc = TpKom2026Data.findById(id);
-                final isSelected =
-                    widget.selectedLocationId == id && widget.selectedStreetName == null;
+                final isSelected = widget.selectedLocationId == id;
                 return ChoiceChip(
                   label: Text(loc.shortName),
                   selected: isSelected,
@@ -111,7 +112,7 @@ class _LocationPickerViewState extends State<LocationPickerView> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Spróbuj wpisać nazwę miejscowości (np. Lusowo, Chyby) lub samej ulicy w Tarnowie Podgórnym.',
+                          'Spróbuj wpisać nazwę miejscowości (np. Lusowo, Chyby, Przeźmierowo).',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
@@ -126,15 +127,13 @@ class _LocationPickerViewState extends State<LocationPickerView> {
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final entry = results[index];
-                    final selected = entry.locationId == widget.selectedLocationId &&
-                        entry.streetName == widget.selectedStreetName;
+                    final selected = entry.locationId == widget.selectedLocationId;
                     return _LocationEntryTile(
                       entry: entry,
                       selected: selected,
                       onTap: () => widget.onSelected(
                         LocationSelectionResult(
                           locationId: entry.locationId,
-                          streetName: entry.streetName,
                         ),
                       ),
                     );
