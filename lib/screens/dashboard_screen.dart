@@ -640,7 +640,7 @@ class _UpcomingDayCard extends StatelessWidget {
                           .map(
                             (i) => FractionBadge(
                               fraction: i.fraction,
-                              compact: true,
+                              compact: false,
                               extraNote: i.note,
                             ),
                           )
