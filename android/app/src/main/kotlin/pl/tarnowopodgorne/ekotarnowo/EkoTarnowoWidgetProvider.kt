@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
-import es.antonborri.home_widget.HomeWidgetPlugin
 
 class EkoTarnowoWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
@@ -16,7 +15,10 @@ class EkoTarnowoWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         for (appWidgetId in appWidgetIds) {
-            val widgetData = HomeWidgetPlugin.getData(context)
+            val widgetData = context.getSharedPreferences(
+                "HomeWidgetPreferences",
+                Context.MODE_PRIVATE
+            )
             val views = RemoteViews(context.packageName, R.layout.eko_tarnowo_widget).apply {
                 val location = widgetData.getString("location_title", "Tarnowo Podgórne")
                 val nextTitle = widgetData.getString("next_title", "Skonfiguruj w aplikacji")
