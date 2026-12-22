@@ -8,6 +8,7 @@ const {
   fetchTpkomHtml,
   convertTpkomHtmlToSchedule,
   validateDataset,
+  bumpVersion,
   diffSchedules,
 } = require('./converter');
 
@@ -93,6 +94,68 @@ async function getActiveSchedule(forceRefresh = false) {
   };
 }
 
+async function persistSchedule(dataset, adminEmail, note = 'schedule_publish', totalDateChanges = 0) {
+  if (!db) {
+    throw new Error('Baza Firestore nie jest dostępna na serwerze.');
+  }
+  const errors = validateDataset(dataset);
+  if (errors.length > 0) {
+    const err = new Error('Walidacja schedule.json nie powiodła się.');
+    err.validationErrors = errors;
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const payloadJson = JSON.stringify(dataset, null, 2);
+  const publishedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+  await db.collection('schedules').doc('current').set({
+    schemaVersion: dataset.schemaVersion,
+    version: dataset.version,
+    year: dataset.year,
+    updatedAt: dataset.updatedAt,
+    sourceUrl: dataset.sourceUrl,
+    publishedBy: adminEmail,
+    publishedAt,
+    payloadJson,
+  });
+
+  const historyId = `${dataset.version.replace(/[^a-zA-Z0-9._-]/g, '_')}_${Date.now()}`;
+  await db.collection('schedules_history').doc(historyId).set({
+    version: dataset.version,
+    year: dataset.year,
+    sourceUrl: dataset.sourceUrl,
+    publishedBy: adminEmail,
+    publishedAt,
+    totalDateChanges,
+    action: note,
+  });
+
+  activeScheduleRaw = payloadJson;
+  activeScheduleObj = dataset;
+  activeSource = 'firestore';
+  activePublishedBy = adminEmail;
+  activePublishedAt = publishedAt;
+  lastFirestoreRefreshMs = Date.now();
+
+  return { publishedAt };
+}
+
+async function getPublishHistory(limit = 20) {
+  if (!db) return [];
+  try {
+    const snap = await db
+      .collection('schedules_history')
+      .orderBy('publishedAt', 'desc')
+      .limit(limit)
+      .get();
+    return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  } catch (err) {
+    console.warn('History fetch warning:', err.message);
+    return [];
+  }
+}
+
 function sendJson(res, status, payload, extraHeaders = {}) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -147,7 +210,7 @@ async function verifyAdminRequest(req) {
       };
     }
     return { ok: true, user: { uid: decoded.uid, email } };
-  } catch (err) {
+  } catch {
     return { ok: false, status: 401, error: 'Nieprawidłowa lub wygasła sesja logowania.' };
   }
 }
@@ -158,7 +221,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, HEAD, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, DELETE, HEAD, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization',
     });
     res.end();
@@ -166,7 +229,11 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
-    if ((urlPath === '/schedule.json' || urlPath === '/api/schedule.json') && (req.method === 'GET' || req.method === 'HEAD')) {
+    // Public OTA endpoint for the Flutter mobile app
+    if (
+      (urlPath === '/schedule.json' || urlPath === '/api/schedule.json') &&
+      (req.method === 'GET' || req.method === 'HEAD')
+    ) {
       const active = await getActiveSchedule();
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
@@ -181,22 +248,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (urlPath === '/api/status' && req.method === 'GET') {
-      const active = await getActiveSchedule(true);
-      sendJson(res, 200, {
-        version: active.obj.version,
-        year: active.obj.year,
-        updatedAt: active.obj.updatedAt,
-        sourceUrl: active.obj.sourceUrl,
-        locations: active.obj.locations.length,
-        announcements: active.obj.announcements || [],
-        storage: active.source,
-        publishedBy: active.publishedBy,
-        publishedAt: active.publishedAt,
-      });
-      return;
-    }
-
+    // Public Firebase Web SDK config (non-secret client config required for login gate)
     if (urlPath === '/api/firebase-config' && req.method === 'GET') {
       if (!firebaseWebConfig) {
         sendJson(res, 503, { error: 'Brak konfiguracji Firebase Web SDK.' });
@@ -211,15 +263,13 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Minimal healthcheck
     if (urlPath === '/health' && (req.method === 'GET' || req.method === 'HEAD')) {
       const active = await getActiveSchedule();
       sendJson(res, 200, {
         ok: true,
         service: 'ekotarnowo-ota',
         version: active.obj.version,
-        year: active.obj.year,
-        locations: active.obj.locations.length,
-        updatedAt: active.obj.updatedAt,
         storage: active.source,
         firestoreConfigured: Boolean(db),
         firebaseInitError,
@@ -227,6 +277,28 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Admin-only full dashboard state
+    if (urlPath === '/api/admin/dashboard' && req.method === 'GET') {
+      const authCheck = await verifyAdminRequest(req);
+      if (!authCheck.ok) {
+        sendJson(res, authCheck.status, { error: authCheck.error });
+        return;
+      }
+      const active = await getActiveSchedule(true);
+      const history = await getPublishHistory(20);
+      sendJson(res, 200, {
+        ok: true,
+        adminEmail: authCheck.user.email,
+        storage: active.source,
+        publishedBy: active.publishedBy,
+        publishedAt: active.publishedAt,
+        dataset: active.obj,
+        history,
+      });
+      return;
+    }
+
+    // Admin-only HTML -> JSON converter
     if (urlPath === '/api/convert' && req.method === 'POST') {
       const authCheck = await verifyAdminRequest(req);
       if (!authCheck.ok) {
@@ -256,14 +328,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Admin-only schedule publisher
     if (urlPath === '/api/publish' && req.method === 'POST') {
       const authCheck = await verifyAdminRequest(req);
       if (!authCheck.ok) {
         sendJson(res, authCheck.status, { error: authCheck.error });
-        return;
-      }
-      if (!db) {
-        sendJson(res, 503, { error: 'Baza Firestore nie jest dostępna na serwerze.' });
         return;
       }
       const body = await readJsonBody(req);
@@ -273,7 +342,6 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      // Optional announcement attached during publish
       if (body.announcement && body.announcement.title && body.announcement.body) {
         const ann = {
           id: `ann-${Date.now()}`,
@@ -291,45 +359,14 @@ const server = http.createServer(async (req, res) => {
         dataset.announcements = [];
       }
 
-      const errors = validateDataset(dataset);
-      if (errors.length > 0) {
-        sendJson(res, 400, { error: 'Walidacja schedule.json nie powiodła się.', validationErrors: errors });
-        return;
-      }
-
       const active = await getActiveSchedule(true);
       const diff = diffSchedules(active.obj, dataset);
-      const payloadJson = JSON.stringify(dataset, null, 2);
-      const publishedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
-
-      await db.collection('schedules').doc('current').set({
-        schemaVersion: dataset.schemaVersion,
-        version: dataset.version,
-        year: dataset.year,
-        updatedAt: dataset.updatedAt,
-        sourceUrl: dataset.sourceUrl,
-        publishedBy: authCheck.user.email,
-        publishedAt,
-        payloadJson,
-      });
-
-      const historyId = `${dataset.version.replace(/[^a-zA-Z0-9._-]/g, '_')}_${Date.now()}`;
-      await db.collection('schedules_history').doc(historyId).set({
-        version: dataset.version,
-        year: dataset.year,
-        sourceUrl: dataset.sourceUrl,
-        publishedBy: authCheck.user.email,
-        publishedAt,
-        totalDateChanges: diff.totalDateChanges,
-      });
-
-      // Immediately update in-memory cache
-      activeScheduleRaw = payloadJson;
-      activeScheduleObj = dataset;
-      activeSource = 'firestore';
-      activePublishedBy = authCheck.user.email;
-      activePublishedAt = publishedAt;
-      lastFirestoreRefreshMs = Date.now();
+      const { publishedAt } = await persistSchedule(
+        dataset,
+        authCheck.user.email,
+        'schedule_publish',
+        diff.totalDateChanges
+      );
 
       sendJson(res, 200, {
         ok: true,
@@ -340,6 +377,67 @@ const server = http.createServer(async (req, res) => {
         publishedBy: authCheck.user.email,
         scheduleUrl: '/schedule.json',
       });
+      return;
+    }
+
+    // Admin-only: add announcement directly (auto-bumps version so apps pull it)
+    if (urlPath === '/api/announcements' && req.method === 'POST') {
+      const authCheck = await verifyAdminRequest(req);
+      if (!authCheck.ok) {
+        sendJson(res, authCheck.status, { error: authCheck.error });
+        return;
+      }
+      const body = await readJsonBody(req);
+      const title = String(body.title || '').trim().slice(0, 120);
+      const text = String(body.body || '').trim().slice(0, 500);
+      if (!title || !text) {
+        sendJson(res, 400, { error: 'Podaj tytuł oraz treść komunikatu.' });
+        return;
+      }
+      const severity = ['info', 'warning', 'urgent'].includes(body.severity) ? body.severity : 'info';
+      const ann = { id: `ann-${Date.now()}`, title, body: text, severity };
+      if (body.expiresAt && /^\d{4}-\d{2}-\d{2}/.test(String(body.expiresAt).trim())) {
+        ann.expiresAt = String(body.expiresAt).trim();
+      }
+
+      const active = await getActiveSchedule(true);
+      const nextDataset = JSON.parse(JSON.stringify(active.obj));
+      nextDataset.version = bumpVersion(active.obj.version, active.obj.year);
+      nextDataset.updatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+      nextDataset.announcements = [ann, ...(Array.isArray(nextDataset.announcements) ? nextDataset.announcements : [])];
+
+      const { publishedAt } = await persistSchedule(nextDataset, authCheck.user.email, 'announcement_added', 0);
+      sendJson(res, 200, {
+        ok: true,
+        announcement: ann,
+        version: nextDataset.version,
+        publishedAt,
+      });
+      return;
+    }
+
+    // Admin-only: delete announcement by ID (auto-bumps version)
+    if (urlPath.startsWith('/api/announcements/') && req.method === 'DELETE') {
+      const authCheck = await verifyAdminRequest(req);
+      if (!authCheck.ok) {
+        sendJson(res, authCheck.status, { error: authCheck.error });
+        return;
+      }
+      const annId = decodeURIComponent(urlPath.slice('/api/announcements/'.length));
+      const active = await getActiveSchedule(true);
+      const currentAnns = Array.isArray(active.obj.announcements) ? active.obj.announcements : [];
+      const filtered = currentAnns.filter((a) => a.id !== annId);
+      if (filtered.length === currentAnns.length) {
+        sendJson(res, 404, { error: 'Nie znaleziono komunikatu o podanym ID.' });
+        return;
+      }
+      const nextDataset = JSON.parse(JSON.stringify(active.obj));
+      nextDataset.version = bumpVersion(active.obj.version, active.obj.year);
+      nextDataset.updatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+      nextDataset.announcements = filtered;
+
+      const { publishedAt } = await persistSchedule(nextDataset, authCheck.user.email, 'announcement_removed', 0);
+      sendJson(res, 200, { ok: true, version: nextDataset.version, publishedAt });
       return;
     }
 
@@ -368,11 +466,15 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 404, { error: 'Not found' });
   } catch (err) {
     console.error('Request error:', err);
-    sendJson(res, 500, { error: err.message || 'Wewnętrzny błąd serwera.' });
+    const status = err.statusCode || 500;
+    sendJson(res, status, {
+      error: err.message || 'Wewnętrzny błąd serwera.',
+      validationErrors: err.validationErrors,
+    });
   }
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`EkoTarnowo OTA hosting listening on http://${HOST}:${PORT}`);
+  console.log(`EkoTarnowo Admin Portal & OTA listening on http://${HOST}:${PORT}`);
   getActiveSchedule(true).catch(() => {});
 });
