@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "pl.tarnowopodgorne.ekotarnowo"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
