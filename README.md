@@ -57,37 +57,24 @@ flutter run -d chrome
 
 ## Jak zaktualizować harmonogram u wszystkich użytkowników (OTA)
 
-Nie trzeba wydawać nowej wersji aplikacji w sklepie. Wystarczy zaktualizować `hosting/schedule.json` i wdrożyć katalog `hosting/` na Cloud Run:
+Nie trzeba wydawać nowej wersji aplikacji w sklepie ani ręcznie edytować plików JSON.
 
-### Krok 1: Zaktualizuj daty i podbij wersję `schedule.json`
-1. Zmień daty w `hosting/schedule.json` (np. na nowy rok `2027` w tabelach `t1Mixed`, `t2Segregated`, `t2Bio`, `t2Trees`, `t3Bulky`).
-2. Zwaliduj poprawność wszystkich dat i podbij numer wersji (opcjonalnie z komunikatem dla mieszkańców):
-```bash
-python3 tools/generate_schedule_json.py \
-  --input hosting/schedule.json \
-  --output hosting/schedule.json \
-  --bump-version 2027.1 \
-  --year 2027 \
-  --announce-title "Nowy harmonogram 2027" \
-  --announce-body "Zaktualizowano terminy odbioru odpadów na 2027 rok." \
-  --announce-severity info \
-  --announce-expires 2027-01-31
-```
-*(Sama walidacja bez zmian: `python3 tools/generate_schedule_json.py --validate hosting/schedule.json`)*
+### Sposób 1 (zalecany): Panel WWW na `https://ekotarnowo.cloud.run`
+1. Wejdź na **https://ekotarnowo.cloud.run** i kliknij **Zaloguj przez Google** (konto administratora).
+2. Wklej link do nowej strony HTML z harmonogramem ze strony **tp-kom.pl** (np. na rok 2027).
+3. Kliknij **Konwertuj HTML → JSON** — serwer automatycznie pobierze stronę TP-KOM, sparsuje wszystkie tabele (niesegregowane, segregowane, BIO z żółtych podświetleń, choinki z niebieskich podświetleń oraz gabaryty), sprawdzi poprawność dat i pokaże podsumowanie zmian.
+4. Opcjonalnie dodaj komunikat dla mieszkańców (np. „Nowy harmonogram 2027”) i kliknij **Opublikuj nowy harmonogram** (możesz też pobrać gotowy plik `schedule.json`).
+5. Nowy harmonogram zapisuje się w Firestore i natychmiast zaczyna być serwowany pod `https://ekotarnowo.cloud.run/schedule.json`. Wszystkie aplikacje EkoTarnowo pobiorą go automatycznie (w tle co 12h lub od razu po kliknięciu **Więcej → Sprawdź aktualizacje harmonogramu**).
 
-### Krok 2: Wdróż nowy `schedule.json` na hosting Cloud Run
+### Sposób 2 (awaryjny CLI): Ręczna walidacja i deploy
+Jeśli chcesz zwalidować lub zmodyfikować lokalny `hosting/schedule.json`:
 ```bash
-cd hosting
-CLOUDSDK_CORE_INTERACTIVE_UX_STYLE=OFF gcloud alpha run deploy ekotarnowo-ota \
-  --project=resonant-heuristic-stpdm \
-  --source . --no-build --base-image=nodejs22 --run-upload \
-  --region=europe-west2 --allow-unauthenticated \
-  --max=1 --no-cpu-boost --labels=managed-by=antigravity --quiet
+python3 tools/generate_schedule_json.py --validate hosting/schedule.json
 ```
-Po ok. 15 sekundach nowa wersja pojawi się pod `https://ekotarnowo.cloud.run/schedule.json`, a wszystkie zainstalowane aplikacje pobiorą ją automatycznie (w tle co 12h lub od razu po kliknięciu **Więcej → Sprawdź aktualizacje harmonogramu**).
 
 ## Testy
 ```bash
 flutter analyze
 flutter test
+node --test hosting/test/converter.test.js
 ```

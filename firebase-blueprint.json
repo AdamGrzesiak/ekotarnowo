@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "PublishedSchedule": {
+      "title": "Published Schedule",
+      "description": "Server-owned active EkoTarnowo schedule.json payload and metadata persisted in Firestore.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Schedule schema version (currently 1)."
+        },
+        "version": {
+          "type": "string",
+          "description": "Semantic schedule version string (e.g. 2026.2).",
+          "maxLength": 32,
+          "pattern": "^[0-9]{4}\\.[0-9]+$"
+        },
+        "year": {
+          "type": "integer",
+          "description": "Calendar year covered by the schedule."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO-8601 UTC timestamp when the schedule was generated.",
+          "maxLength": 40
+        },
+        "sourceUrl": {
+          "type": "string",
+          "description": "Source TP-KOM HTML URL used to generate the schedule.",
+          "maxLength": 1000
+        },
+        "publishedBy": {
+          "type": "string",
+          "description": "Verified admin email that published this schedule.",
+          "maxLength": 200
+        },
+        "publishedAt": {
+          "type": "string",
+          "description": "ISO-8601 UTC timestamp when published.",
+          "maxLength": 40
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "Validated schemaVersion=1 schedule JSON string served at /schedule.json.",
+          "maxLength": 500000
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "version",
+        "year",
+        "updatedAt",
+        "sourceUrl",
+        "publishedBy",
+        "publishedAt",
+        "payloadJson"
+      ]
+    },
+    "ScheduleHistoryEntry": {
+      "title": "Schedule History Entry",
+      "description": "Server-owned audit log entry created whenever a new schedule version is published.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "year": {
+          "type": "integer"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "publishedBy": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "publishedAt": {
+          "type": "string",
+          "maxLength": 40
+        }
+      },
+      "required": ["version", "year", "sourceUrl", "publishedBy", "publishedAt"]
+    }
+  },
+  "firestore": {
+    "/schedules/{docId}": {
+      "schema": "PublishedSchedule",
+      "description": "Server-owned active schedule document (schedules/current). Managed exclusively by the Cloud Run backend via Firebase Admin SDK."
+    },
+    "/schedules_history/{entryId}": {
+      "schema": "ScheduleHistoryEntry",
+      "description": "Server-owned audit log of published schedule versions. Managed exclusively by the Cloud Run backend via Firebase Admin SDK."
+    }
+  }
+}

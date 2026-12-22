@@ -3,70 +3,560 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EkoTarnowo – Zdalny harmonogram odpadów (OTA)</title>
+  <title>EkoTarnowo – Harmonogram odpadów (OTA &amp; Konwerter)</title>
   <style>
+    :root {
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-soft: rgba(15, 118, 110, 0.1);
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+    }
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f7f6; color: #0f172a; margin: 0; padding: 32px 16px; }
-    .card { max-width: 600px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 22px; padding: 28px; box-shadow: 0 12px 32px rgba(15, 118, 110, 0.08); }
-    .top { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
-    .logo { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22); }
-    .badge { display: inline-block; background: rgba(15, 118, 110, 0.12); color: #0f766e; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 99px; }
-    h1 { margin: 6px 0 2px; font-size: 22px; letter-spacing: -0.3px; }
-    .sub { color: #64748b; font-size: 13px; margin: 0; }
-    p { color: #475569; line-height: 1.55; font-size: 14px; }
-    .url-box { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; margin: 14px 0; }
-    .url-box code { flex: 1; font-size: 13px; word-break: break-all; color: #0f172a; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #0f766e; color: #fff; border: 0; text-decoration: none; font-weight: 600; padding: 10px 16px; border-radius: 11px; font-size: 13.5px; cursor: pointer; }
-    .btn-sec { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #e2e8f0; }
-    .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; }
-    .stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: #64748b; font-weight: 700; }
-    .stat .v { font-size: 16px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 28px 16px 64px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 12px 32px rgba(15, 118, 110, 0.06);
+    }
+    .top { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+    .logo { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22); flex-shrink: 0; }
+    .badge {
+      display: inline-block;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    h1 { margin: 6px 0 2px; font-size: 23px; letter-spacing: -0.3px; }
+    h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.2px; }
+    .sub { color: var(--muted); font-size: 13.5px; margin: 0; }
+    p { color: #475569; font-size: 14px; margin: 0 0 12px; }
+    .url-box {
+      display: flex; align-items: center; gap: 8px;
+      background: #f8fafc; border: 1px solid #cbd5e1;
+      border-radius: 12px; padding: 10px 12px; margin: 14px 0;
+    }
+    .url-box code { flex: 1; font-size: 13px; word-break: break-all; color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--teal); color: #fff; border: 0; text-decoration: none;
+      font-weight: 600; padding: 10px 16px; border-radius: 11px;
+      font-size: 14px; cursor: pointer; transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--teal-dark); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sec { background: #f1f5f9; color: var(--text); border: 1px solid #cbd5e1; }
+    .btn-sec:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-publish { background: #15803d; }
+    .btn-publish:hover:not(:disabled) { background: #166534; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    .stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 700; }
+    .stat .v { font-size: 16px; font-weight: 800; color: var(--text); margin-top: 3px; }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .auth-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #f8fafc; border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 99px; font-size: 13px; color: #334155;
+    }
+    label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
+    input[type="url"], input[type="text"], textarea, select {
+      width: 100%; padding: 11px 13px; border-radius: 11px;
+      border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit;
+      background: #fff; color: var(--text);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 180px; gap: 12px; }
+    @media (max-width: 600px) { .row-2 { grid-template-columns: 1fr; } }
+    .alert {
+      border-radius: 12px; padding: 12px 14px; font-size: 13.5px; margin-top: 14px;
+      border: 1px solid transparent;
+    }
+    .alert-err { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .alert-warn { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
+    .alert-ok { background: var(--ok-soft); color: var(--ok); border-color: #bbf7d0; }
+    .preview-box {
+      margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    .diff-list {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12.5px; margin: 10px 0; max-height: 180px; overflow: auto;
+    }
+    details {
+      margin-top: 12px; background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px;
+    }
+    summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: #334155; }
+    pre {
+      margin: 10px 0 0; font-size: 12px; max-height: 280px; overflow: auto;
+      background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px;
+    }
+    .hidden { display: none !important; }
+    .helper { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .link-btn {
+      background: none; border: 0; color: var(--teal); font-weight: 600;
+      font-size: 12.5px; cursor: pointer; padding: 0; text-decoration: underline;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="top">
-      <img class="logo" src="/logo.png" alt="Logo EkoTarnowo" />
-      <div>
-        <span class="badge">EkoTarnowo · OTA Hosting</span>
-        <h1>Harmonogram odpadów</h1>
-        <p class="sub">Gmina Tarnowo Podgórne (TP-KOM)</p>
+  <div class="wrap">
+    <!-- Public OTA Status Card -->
+    <section class="card">
+      <div class="top">
+        <img class="logo" src="/logo.png" alt="Logo EkoTarnowo" />
+        <div>
+          <span class="badge">EkoTarnowo · OTA Hosting</span>
+          <h1>Harmonogram odpadów</h1>
+          <p class="sub">Gmina Tarnowo Podgórne (TP-KOM)</p>
+        </div>
       </div>
-    </div>
-    <p>Publiczny serwer zdalnych aktualizacji (OTA) dla aplikacji mobilnej <strong>EkoTarnowo</strong>. Po zaktualizowaniu pliku <code>schedule.json</code> wszystkie telefony pobierają nowe terminy automatycznie w tle bez aktualizacji w sklepie.</p>
-    <div class="url-box">
-      <code id="endpoint-url">.../schedule.json</code>
-      <button class="btn btn-sec" id="copy-btn" type="button">Kopiuj</button>
-    </div>
-    <div class="actions">
-      <a class="btn" href="/schedule.json">Otwórz schedule.json</a>
-      <a class="btn btn-sec" href="/health">Status /health</a>
-    </div>
-    <div class="grid" id="stats">
-      <div class="stat"><div class="k">Wersja</div><div class="v" id="s-ver">–</div></div>
-      <div class="stat"><div class="k">Rok</div><div class="v" id="s-year">–</div></div>
-      <div class="stat"><div class="k">Strefy</div><div class="v" id="s-loc">–</div></div>
-      <div class="stat"><div class="k">Komunikaty</div><div class="v" id="s-ann">–</div></div>
-    </div>
+      <p>Publiczny serwer zdalnych aktualizacji (OTA) dla aplikacji mobilnej <strong>EkoTarnowo</strong>. Po opublikowaniu nowego harmonogramu wszystkie telefony pobierają nowe terminy automatycznie w tle bez aktualizacji w sklepie.</p>
+      <div class="url-box">
+        <code id="endpoint-url">.../schedule.json</code>
+        <button class="btn btn-sec" id="copy-btn" type="button">Kopiuj</button>
+      </div>
+      <div class="actions">
+        <a class="btn" href="/schedule.json" target="_blank" rel="noopener">Otwórz schedule.json</a>
+        <a class="btn btn-sec" href="/health" target="_blank" rel="noopener">Status /health</a>
+      </div>
+      <div class="grid" id="stats">
+        <div class="stat"><div class="k">Wersja</div><div class="v" id="s-ver">–</div></div>
+        <div class="stat"><div class="k">Rok</div><div class="v" id="s-year">–</div></div>
+        <div class="stat"><div class="k">Strefy</div><div class="v" id="s-loc">–</div></div>
+        <div class="stat"><div class="k">Źródło danych</div><div class="v" id="s-src">–</div></div>
+      </div>
+    </section>
+
+    <!-- Admin HTML -> JSON Converter & Publisher Card -->
+    <section class="card" id="updater-card">
+      <div class="header-row">
+        <div>
+          <span class="badge">Panel administratora</span>
+          <h2>Aktualizacja harmonogramu (HTML → JSON)</h2>
+          <p class="sub">Wklej link do strony HTML z harmonogramem TP-KOM, podejrzyj wynik i opublikuj jednym kliknięciem.</p>
+        </div>
+        <div id="auth-controls">
+          <button class="btn" id="login-btn" type="button">Zaloguj przez Google</button>
+          <div class="auth-pill hidden" id="user-pill">
+            <span id="user-email"></span>
+            <button class="link-btn" id="logout-btn" type="button">Wyloguj</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="webview-fallback" class="alert alert-warn hidden">
+        Logowanie w osadzonym podglądzie może być zablokowane.
+        <a id="open-standalone-link" href="#" target="_blank" rel="noopener noreferrer">Otwórz w przeglądarce, aby się zalogować</a>
+      </div>
+
+      <div id="auth-error" class="alert alert-err hidden"></div>
+
+      <div id="admin-form-wrap" class="hidden">
+        <div class="row-2">
+          <div>
+            <label for="tpkom-url">Link do HTML harmonogramu TP-KOM</label>
+            <input
+              id="tpkom-url"
+              type="url"
+              placeholder="https://www.tp-kom.pl/wp-content/uploads/2027/01/NIERUCHOMOSCI-ZAMIESZKALE-Harmonogram-...html"
+            />
+            <div class="helper">
+              Obsługiwane linki z domeny <code>tp-kom.pl</code> (wygenerowane z PDF przez pdf2htmlEX).
+              <button class="link-btn" id="fill-current-url" type="button">Wklej aktualny link źródłowy</button>
+            </div>
+          </div>
+          <div>
+            <label for="version-override">Wersja (opcjonalnie)</label>
+            <input id="version-override" type="text" placeholder="auto (np. 2027.1)" />
+            <div class="helper">Zostaw puste, aby podbić automatycznie.</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="convert-btn" type="button">Konwertuj HTML → JSON</button>
+        </div>
+
+        <div id="convert-status" class="alert hidden"></div>
+
+        <!-- Conversion Preview -->
+        <div id="preview-section" class="preview-box hidden">
+          <div class="header-row" style="margin-bottom: 8px;">
+            <div>
+              <h2 style="margin-bottom: 2px;">Podgląd wygenerowanego schedule.json</h2>
+              <p class="sub" id="preview-meta"></p>
+            </div>
+            <span class="badge badge-ok" id="preview-badge">Gotowy do publikacji</span>
+          </div>
+
+          <div class="grid" style="margin-top: 10px; padding-top: 12px;">
+            <div class="stat"><div class="k">Nowa wersja</div><div class="v" id="p-ver">–</div></div>
+            <div class="stat"><div class="k">Zmieszane (T1)</div><div class="v" id="p-t1">–</div></div>
+            <div class="stat"><div class="k">Segregowane / BIO</div><div class="v" id="p-t2">–</div></div>
+            <div class="stat"><div class="k">Choinki / Gabaryty</div><div class="v" id="p-t3">–</div></div>
+          </div>
+
+          <div id="preview-warnings" class="alert alert-warn hidden"></div>
+          <div id="preview-errors" class="alert alert-err hidden"></div>
+
+          <div style="margin-top: 14px;">
+            <strong style="font-size: 13.5px;" id="diff-heading">Porównanie z aktualnym harmonogramem</strong>
+            <div id="diff-list" class="diff-list hidden"></div>
+          </div>
+
+          <details>
+            <summary>Dodaj komunikat dla mieszkańców (opcjonalnie)</summary>
+            <label for="ann-title">Tytuł komunikatu</label>
+            <input id="ann-title" type="text" maxlength="120" placeholder="np. Nowy harmonogram na rok 2027" />
+            <label for="ann-body">Treść komunikatu</label>
+            <textarea id="ann-body" rows="2" maxlength="500" placeholder="np. Zaktualizowano terminy odbioru odpadów na podstawie nowego wykazu TP-KOM."></textarea>
+            <div class="row-2">
+              <div>
+                <label for="ann-severity">Priorytet</label>
+                <select id="ann-severity">
+                  <option value="info">Informacja</option>
+                  <option value="warning">Uwaga / zmiana terminu</option>
+                  <option value="urgent">Pilne</option>
+                </select>
+              </div>
+              <div>
+                <label for="ann-expires">Wygasa (YYYY-MM-DD)</label>
+                <input id="ann-expires" type="text" placeholder="2027-02-01" />
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Podgląd surowego pliku JSON</summary>
+            <pre id="json-preview"></pre>
+          </details>
+
+          <div class="actions" style="margin-top: 16px;">
+            <button class="btn btn-publish" id="publish-btn" type="button">Opublikuj nowy harmonogram</button>
+            <button class="btn btn-sec" id="download-btn" type="button">Pobierz schedule.json</button>
+          </div>
+          <div id="publish-status" class="alert hidden"></div>
+        </div>
+      </div>
+
+      <div id="logged-out-hint" class="helper" style="margin-top: 6px;">
+        Zaloguj się kontem administratora Google, aby konwertować linki z TP-KOM i publikować aktualizacje OTA.
+      </div>
+    </section>
   </div>
-  <script>
-    const url = `${window.location.origin}/schedule.json`;
-    document.getElementById('endpoint-url').textContent = url;
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged,
+    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+
+    // Normalize 127.0.0.1 to localhost for Firebase Auth authorized domains
+    const standaloneUrl = new URL(window.location.href);
+    if (standaloneUrl.hostname === '127.0.0.1') {
+      standaloneUrl.hostname = 'localhost';
+      window.location.replace(standaloneUrl.toString());
+    }
+
+    const endpointUrl = `${window.location.origin}/schedule.json`;
+    document.getElementById('endpoint-url').textContent = endpointUrl;
     document.getElementById('copy-btn').addEventListener('click', () => {
-      navigator.clipboard?.writeText(url);
+      navigator.clipboard?.writeText(endpointUrl);
       document.getElementById('copy-btn').textContent = 'Skopiowano!';
-      setTimeout(() => document.getElementById('copy-btn').textContent = 'Kopiuj', 1800);
+      setTimeout(() => { document.getElementById('copy-btn').textContent = 'Kopiuj'; }, 1800);
     });
-    fetch('/schedule.json')
-      .then(r => r.json())
-      .then(d => {
-        document.getElementById('s-ver').textContent = d.version;
-        document.getElementById('s-year').textContent = d.year;
-        document.getElementById('s-loc').textContent = d.locations.length;
-        document.getElementById('s-ann').textContent = (d.announcements || []).length;
-      });
+
+    let currentStatus = null;
+    let lastConvertedDataset = null;
+    let auth = null;
+    let currentUser = null;
+
+    async function loadStatus() {
+      try {
+        const res = await fetch('/api/status', { cache: 'no-store' });
+        const d = await res.json();
+        currentStatus = d;
+        document.getElementById('s-ver').textContent = d.version || '–';
+        document.getElementById('s-year').textContent = d.year || '–';
+        document.getElementById('s-loc').textContent = d.locations ?? '–';
+        document.getElementById('s-src').textContent = d.storage === 'firestore' ? 'Chmura (live)' : 'Wbudowany';
+      } catch {
+        // Ignore transient status error
+      }
+    }
+    loadStatus();
+
+    const openLink = document.getElementById('open-standalone-link');
+    openLink.href = standaloneUrl.toString();
+    if (window.self !== window.top) {
+      document.getElementById('webview-fallback').classList.remove('hidden');
+    }
+
+    function showAlert(elId, type, text) {
+      const el = document.getElementById(elId);
+      el.className = `alert alert-${type}`;
+      el.textContent = text;
+      el.classList.remove('hidden');
+    }
+    function hideEl(elId) {
+      document.getElementById(elId).classList.add('hidden');
+    }
+
+    async function initFirebase() {
+      try {
+        const res = await fetch('/api/firebase-config');
+        if (!res.ok) throw new Error('Brak konfiguracji Firebase na serwerze.');
+        const cfg = await res.json();
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          const loginBtn = document.getElementById('login-btn');
+          const userPill = document.getElementById('user-pill');
+          const formWrap = document.getElementById('admin-form-wrap');
+          const hint = document.getElementById('logged-out-hint');
+
+          if (user) {
+            loginBtn.classList.add('hidden');
+            userPill.classList.remove('hidden');
+            document.getElementById('user-email').textContent = user.email || user.uid;
+            formWrap.classList.remove('hidden');
+            hint.classList.add('hidden');
+            hideEl('auth-error');
+          } else {
+            loginBtn.classList.remove('hidden');
+            userPill.classList.add('hidden');
+            formWrap.classList.add('hidden');
+            hint.classList.remove('hidden');
+          }
+        });
+      } catch (err) {
+        showAlert('auth-error', 'err', `Nie udało się zainicjować logowania Google: ${err.message}`);
+      }
+    }
+    initFirebase();
+
+    document.getElementById('login-btn').addEventListener('click', async () => {
+      if (!auth) return;
+      hideEl('auth-error');
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (err) {
+        const popupErrors = [
+          'auth/popup-blocked',
+          'auth/popup-closed-by-user',
+          'auth/cancelled-popup-request',
+          'auth/unauthorized-domain',
+        ];
+        if (popupErrors.includes(err.code)) {
+          document.getElementById('webview-fallback').classList.remove('hidden');
+        }
+        showAlert('auth-error', 'err', `Błąd logowania: ${err.message}`);
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      if (!auth) return;
+      await signOut(auth);
+      hideEl('preview-section');
+      lastConvertedDataset = null;
+    });
+
+    document.getElementById('fill-current-url').addEventListener('click', () => {
+      if (currentStatus?.sourceUrl) {
+        document.getElementById('tpkom-url').value = currentStatus.sourceUrl;
+      }
+    });
+
+    document.getElementById('convert-btn').addEventListener('click', async () => {
+      if (!currentUser) return;
+      const url = document.getElementById('tpkom-url').value.trim();
+      const versionOverride = document.getElementById('version-override').value.trim();
+      if (!url) {
+        showAlert('convert-status', 'err', 'Wklej link do strony HTML harmonogramu TP-KOM.');
+        return;
+      }
+
+      const btn = document.getElementById('convert-btn');
+      btn.disabled = true;
+      btn.textContent = 'Pobieranie i konwersja...';
+      hideEl('convert-status');
+      hideEl('publish-status');
+
+      try {
+        const token = await currentUser.getIdToken();
+        const res = await fetch('/api/convert', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ url, versionOverride: versionOverride || undefined }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Błąd serwera (${res.status})`);
+        }
+
+        lastConvertedDataset = data.dataset;
+        renderPreview(data);
+        showAlert(
+          'convert-status',
+          'ok',
+          `Pobrano ${(data.fetchedBytes / 1024).toFixed(0)} KB i przekonwertowano harmonogram na rok ${data.summary.year}.`
+        );
+      } catch (err) {
+        hideEl('preview-section');
+        lastConvertedDataset = null;
+        showAlert('convert-status', 'err', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Konwertuj HTML → JSON';
+      }
+    });
+
+    function renderPreview(data) {
+      const s = data.summary;
+      document.getElementById('preview-section').classList.remove('hidden');
+      document.getElementById('preview-meta').textContent =
+        `Rok ${s.year} · Wiersze: T1=${s.t1Rows}, T2=${s.t2Rows}, T3=${s.t3Rows}`;
+      document.getElementById('p-ver').textContent = s.version;
+      document.getElementById('p-t1').textContent = `${s.t1Dates} dat`;
+      document.getElementById('p-t2').textContent = `${s.t2Dates} / ${s.bioDates} BIO`;
+      document.getElementById('p-t3').textContent = `${s.treeDates} / ${s.bulkyDates}`;
+
+      const warnEl = document.getElementById('preview-warnings');
+      if (data.warnings && data.warnings.length > 0) {
+        warnEl.textContent = `Ostrzeżenia: ${data.warnings.join(' ')}`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      const errEl = document.getElementById('preview-errors');
+      const publishBtn = document.getElementById('publish-btn');
+      const badge = document.getElementById('preview-badge');
+      if (data.validationErrors && data.validationErrors.length > 0) {
+        errEl.textContent = `Błędy walidacji: ${data.validationErrors.join(' ')}`;
+        errEl.classList.remove('hidden');
+        publishBtn.disabled = true;
+        badge.className = 'badge badge-warn';
+        badge.textContent = 'Wymaga poprawy';
+      } else {
+        errEl.classList.add('hidden');
+        publishBtn.disabled = false;
+        badge.className = 'badge badge-ok';
+        badge.textContent = 'Walidacja OK';
+      }
+
+      const d = data.diff;
+      document.getElementById('diff-heading').textContent =
+        d.totalDateChanges === 0
+          ? `Porównanie z aktualną wersją (${d.previousVersion}): brak różnic w terminach`
+          : `Porównanie z wersją ${d.previousVersion}: wykryto ${d.totalDateChanges} zmian (T1:${d.breakdown.t1Mixed}, T2:${d.breakdown.t2Segregated}, BIO:${d.breakdown.t2Bio}, Choinki:${d.breakdown.t2Trees}, Gabaryty:${d.breakdown.t3Bulky})`;
+
+      const diffList = document.getElementById('diff-list');
+      if (d.sampleDiffs && d.sampleDiffs.length > 0) {
+        diffList.textContent = d.sampleDiffs.join('\n');
+        diffList.classList.remove('hidden');
+      } else {
+        diffList.classList.add('hidden');
+      }
+
+      document.getElementById('json-preview').textContent = JSON.stringify(data.dataset, null, 2);
+    }
+
+    document.getElementById('download-btn').addEventListener('click', () => {
+      if (!lastConvertedDataset) return;
+      const blob = new Blob([JSON.stringify(lastConvertedDataset, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `schedule-${lastConvertedDataset.version}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById('publish-btn').addEventListener('click', async () => {
+      if (!currentUser || !lastConvertedDataset) return;
+      const btn = document.getElementById('publish-btn');
+      btn.disabled = true;
+      btn.textContent = 'Publikowanie...';
+      hideEl('publish-status');
+
+      const annTitle = document.getElementById('ann-title').value.trim();
+      const annBody = document.getElementById('ann-body').value.trim();
+      const annSeverity = document.getElementById('ann-severity').value;
+      const annExpires = document.getElementById('ann-expires').value.trim();
+
+      try {
+        const token = await currentUser.getIdToken();
+        const res = await fetch('/api/publish', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            dataset: lastConvertedDataset,
+            announcement:
+              annTitle && annBody
+                ? { title: annTitle, body: annBody, severity: annSeverity, expiresAt: annExpires || undefined }
+                : undefined,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Błąd publikacji (${res.status})`);
+        }
+        showAlert(
+          'publish-status',
+          'ok',
+          `Opublikowano wersję ${data.version} (rok ${data.year})! Wszystkie aplikacje EkoTarnowo pobiorą ją automatycznie.`
+        );
+        await loadStatus();
+      } catch (err) {
+        showAlert('publish-status', 'err', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Opublikuj nowy harmonogram';
+      }
+    });
   </script>
 </body>
 </html>
