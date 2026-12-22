@@ -1,0 +1,12 @@
+{
+  "name": "ekotarnowo-ota-hosting",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EkoTarnowo – darmowy hosting OTA (schedule.json) dla aplikacji mobilnej Gminy Tarnowo Podgórne",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

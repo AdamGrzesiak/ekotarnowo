@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EkoTarnowo – Zdalny harmonogram odpadów (OTA)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f7f6; color: #0f172a; margin: 0; padding: 32px 16px; }
+    .card { max-width: 600px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 22px; padding: 28px; box-shadow: 0 12px 32px rgba(15, 118, 110, 0.08); }
+    .top { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .logo { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22); }
+    .badge { display: inline-block; background: rgba(15, 118, 110, 0.12); color: #0f766e; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 99px; }
+    h1 { margin: 6px 0 2px; font-size: 22px; letter-spacing: -0.3px; }
+    .sub { color: #64748b; font-size: 13px; margin: 0; }
+    p { color: #475569; line-height: 1.55; font-size: 14px; }
+    .url-box { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; margin: 14px 0; }
+    .url-box code { flex: 1; font-size: 13px; word-break: break-all; color: #0f172a; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #0f766e; color: #fff; border: 0; text-decoration: none; font-weight: 600; padding: 10px 16px; border-radius: 11px; font-size: 13.5px; cursor: pointer; }
+    .btn-sec { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #e2e8f0; }
+    .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; }
+    .stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: #64748b; font-weight: 700; }
+    .stat .v { font-size: 16px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <img class="logo" src="/logo.png" alt="Logo EkoTarnowo" />
+      <div>
+        <span class="badge">EkoTarnowo · OTA Hosting</span>
+        <h1>Harmonogram odpadów</h1>
+        <p class="sub">Gmina Tarnowo Podgórne (TP-KOM)</p>
+      </div>
+    </div>
+    <p>Publiczny serwer zdalnych aktualizacji (OTA) dla aplikacji mobilnej <strong>EkoTarnowo</strong>. Po zaktualizowaniu pliku <code>schedule.json</code> wszystkie telefony pobierają nowe terminy automatycznie w tle bez aktualizacji w sklepie.</p>
+    <div class="url-box">
+      <code id="endpoint-url">.../schedule.json</code>
+      <button class="btn btn-sec" id="copy-btn" type="button">Kopiuj</button>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/schedule.json">Otwórz schedule.json</a>
+      <a class="btn btn-sec" href="/health">Status /health</a>
+    </div>
+    <div class="grid" id="stats">
+      <div class="stat"><div class="k">Wersja</div><div class="v" id="s-ver">–</div></div>
+      <div class="stat"><div class="k">Rok</div><div class="v" id="s-year">–</div></div>
+      <div class="stat"><div class="k">Strefy</div><div class="v" id="s-loc">–</div></div>
+      <div class="stat"><div class="k">Komunikaty</div><div class="v" id="s-ann">–</div></div>
+    </div>
+  </div>
+  <script>
+    const url = `${window.location.origin}/schedule.json`;
+    document.getElementById('endpoint-url').textContent = url;
+    document.getElementById('copy-btn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(url);
+      document.getElementById('copy-btn').textContent = 'Skopiowano!';
+      setTimeout(() => document.getElementById('copy-btn').textContent = 'Kopiuj', 1800);
+    });
+    fetch('/schedule.json')
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('s-ver').textContent = d.version;
+        document.getElementById('s-year').textContent = d.year;
+        document.getElementById('s-loc').textContent = d.locations.length;
+        document.getElementById('s-ann').textContent = (d.announcements || []).length;
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2267 @@
+{
+  "schemaVersion": 1,
+  "version": "2026.1",
+  "year": 2026,
+  "updatedAt": "2026-01-01T00:00:00Z",
+  "sourceUrl": "https://www.tp-kom.pl/wp-content/uploads/2026/01/NIERUCHOMOSCI-ZAMIESZKALE-Harmonogram-odpady-niesegregowane-segregowane-i-wielkogabarytowe-2026r_-_0-1.html",
+  "hotlinePhone": "61-8146-430",
+  "hotlineExtensions": "wew. 434, 441",
+  "websiteUrl": "https://www.tp-kom.pl",
+  "t1Mixed": {
+    "T1_1": [
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17,
+        31
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ]
+    ],
+    "T1_2": [
+      [
+        7,
+        20
+      ],
+      [
+        3,
+        17
+      ],
+      [
+        3,
+        17,
+        31
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        21
+      ]
+    ],
+    "T1_3": [
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        12,
+        25
+      ],
+      [
+        9,
+        22
+      ]
+    ],
+    "T1_4": [
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        10,
+        22
+      ]
+    ],
+    "T1_5": [
+      [
+        9,
+        23
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17,
+        30
+      ],
+      [
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        11,
+        23
+      ]
+    ],
+    "T1_6": [
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        20
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        14,
+        28
+      ]
+    ],
+    "T1_7": [
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17
+      ],
+      [
+        1,
+        15,
+        29
+      ]
+    ],
+    "T1_8": [
+      [
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        2,
+        16,
+        29
+      ]
+    ],
+    "T1_9": [
+      [
+        2,
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        3,
+        18
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        3,
+        17,
+        30
+      ]
+    ],
+    "T1_10": [
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        3,
+        17,
+        31
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        4,
+        18,
+        31
+      ]
+    ],
+    "T1_11": [
+      [
+        2,
+        9,
+        16,
+        23,
+        30
+      ],
+      [
+        6,
+        13,
+        20,
+        27
+      ],
+      [
+        6,
+        13,
+        20,
+        27
+      ],
+      [
+        3,
+        10,
+        17,
+        24,
+        30
+      ],
+      [
+        8,
+        15,
+        22,
+        29
+      ],
+      [
+        5,
+        12,
+        19,
+        26
+      ],
+      [
+        3,
+        10,
+        17,
+        24,
+        31
+      ],
+      [
+        7,
+        14,
+        21,
+        28
+      ],
+      [
+        4,
+        11,
+        18,
+        25
+      ],
+      [
+        2,
+        9,
+        16,
+        23,
+        30
+      ],
+      [
+        6,
+        13,
+        20,
+        27
+      ],
+      [
+        4,
+        11,
+        18,
+        23,
+        31
+      ]
+    ]
+  },
+  "t2Segregated": {
+    "T2_1": [
+      [
+        5,
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        20
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        14,
+        28
+      ]
+    ],
+    "T2_2": [
+      [
+        7,
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17
+      ],
+      [
+        1,
+        15,
+        29
+      ]
+    ],
+    "T2_3": [
+      [
+        7,
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        2,
+        17
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        2,
+        16,
+        30
+      ]
+    ],
+    "T2_4": [
+      [
+        8,
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        3,
+        18
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        3,
+        17,
+        30
+      ]
+    ],
+    "T2_5": [
+      [
+        9,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        3,
+        17,
+        31
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        4,
+        18,
+        31
+      ]
+    ],
+    "T2_6": [
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17,
+        31
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ]
+    ],
+    "T2_7": [
+      [
+        7,
+        20
+      ],
+      [
+        3,
+        17
+      ],
+      [
+        3,
+        17,
+        31
+      ],
+      [
+        14,
+        27
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        22
+      ]
+    ],
+    "T2_8": [
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        1,
+        15,
+        28
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        12,
+        25
+      ],
+      [
+        9,
+        23
+      ]
+    ],
+    "T2_9": [
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        29
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        10,
+        28
+      ]
+    ],
+    "T2_10": [
+      [
+        9,
+        23
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17,
+        30
+      ],
+      [
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        11,
+        29
+      ]
+    ]
+  },
+  "t2Bio": {
+    "T2_1": [
+      [
+        12
+      ],
+      [
+        23
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        20
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        14
+      ]
+    ],
+    "T2_2": [
+      [
+        13
+      ],
+      [
+        24
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17
+      ],
+      [
+        1
+      ]
+    ],
+    "T2_3": [
+      [
+        14
+      ],
+      [
+        25
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        2,
+        17
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        2
+      ]
+    ],
+    "T2_4": [
+      [
+        15
+      ],
+      [
+        26
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        3,
+        18
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        3
+      ]
+    ],
+    "T2_5": [
+      [
+        16
+      ],
+      [
+        27
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        3,
+        17,
+        31
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        4
+      ]
+    ],
+    "T2_6": [
+      [
+        19
+      ],
+      [
+        16
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17,
+        31
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7
+      ]
+    ],
+    "T2_7": [
+      [
+        20
+      ],
+      [
+        17
+      ],
+      [
+        3,
+        17,
+        31
+      ],
+      [
+        14,
+        27
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8
+      ]
+    ],
+    "T2_8": [
+      [
+        21
+      ],
+      [
+        18
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        1,
+        15,
+        28
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        12,
+        25
+      ],
+      [
+        9
+      ]
+    ],
+    "T2_9": [
+      [
+        22
+      ],
+      [
+        19
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        2,
+        16,
+        29
+      ],
+      [
+        14,
+        28
+      ],
+      [
+        11,
+        25
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17
+      ],
+      [
+        1,
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        10
+      ]
+    ],
+    "T2_10": [
+      [
+        23
+      ],
+      [
+        20
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        3,
+        17,
+        30
+      ],
+      [
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        2,
+        16,
+        30
+      ],
+      [
+        13,
+        27
+      ],
+      [
+        11
+      ]
+    ]
+  },
+  "t2Trees": {
+    "T2_1": [
+      [
+        26
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "T2_2": [
+      [
+        27
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "T2_3": [
+      [
+        28
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "T2_4": [
+      [
+        29
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "T2_5": [
+      [
+        30
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "T2_6": [
+      [],
+      [
+        2
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "T2_7": [
+      [],
+      [
+        3
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "T2_8": [
+      [],
+      [
+        4
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "T2_9": [
+      [],
+      [
+        5
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "T2_10": [
+      [],
+      [
+        6
+      ],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ]
+  },
+  "t3Bulky": {
+    "T3_1": [
+      "2026-03-23",
+      "2026-10-05"
+    ],
+    "T3_2": [
+      "2026-03-30",
+      "2026-10-14"
+    ],
+    "T3_3": [
+      "2026-03-09",
+      "2026-10-12"
+    ],
+    "T3_4": [
+      "2026-03-04",
+      "2026-10-07"
+    ],
+    "T3_5": [
+      "2026-03-11",
+      "2026-11-02"
+    ],
+    "T3_6": [
+      "2026-03-18",
+      "2026-10-28"
+    ],
+    "T3_7": [
+      "2026-03-02",
+      "2026-10-26"
+    ],
+    "T3_8": [
+      "2026-03-25",
+      "2026-10-19"
+    ],
+    "T3_9": [
+      "2026-03-16",
+      "2026-10-21"
+    ],
+    "T3_10": [
+      "2026-04-07",
+      "2026-11-16"
+    ]
+  },
+  "tpGroupA": [
+    "Agrestowa",
+    "Aksamitkowa",
+    "Aroniowa",
+    "Astrowa",
+    "Bolzańska",
+    "Bratkowa",
+    "Cicha",
+    "Czereśniowa",
+    "Daleka",
+    "Działkowa",
+    "Faceliowa",
+    "Florencka",
+    "Gerberowa",
+    "Jabłoniowa",
+    "Jęczmienna",
+    "Kalinowa",
+    "Karolewska",
+    "Kolorowa",
+    "Kręta",
+    "Krótka",
+    "Ks. Cz. Niklewicza",
+    "ks. Z. Sasa",
+    "Licealna",
+    "Łąkowa",
+    "Łanowa",
+    "Marianowska",
+    "Mediolańska",
+    "Mieczykowa",
+    "Modrakowa",
+    "Narcyza Derdy",
+    "Narcyzowa",
+    "Nowa",
+    "Okrężna",
+    "Ostatnia",
+    "Ostróżkowa",
+    "Piaskowa",
+    "Poznańska – parzyste",
+    "Przecznica",
+    "Przedszkolna",
+    "Rokietnicka",
+    "Rolna",
+    "Rzymska",
+    "Sadowa",
+    "Sasankowa",
+    "Sezamkowa",
+    "Siewna",
+    "Skrzypowa",
+    "Spółdzielcza",
+    "Sportowa",
+    "Stanisława Dorczyka",
+    "Szkolna",
+    "Turyńska",
+    "Tymotkowa",
+    "Uprawna",
+    "Wąska",
+    "Wenecka",
+    "Wesoła",
+    "Wierzbowa",
+    "Wiśniowy Sad",
+    "Wł. Jeszke",
+    "Wrzosowa",
+    "Zachodnia",
+    "Zaściankowa",
+    "Zbożowa",
+    "Zielona",
+    "Żurawinowa",
+    "27 Grudnia"
+  ],
+  "tpGroupB": [
+    "23 Października",
+    "Bardzka",
+    "Bławatkowa",
+    "Chabrowa",
+    "Fiołkowa",
+    "Irysowa",
+    "Jasna",
+    "Jesienna",
+    "Konwaliowa",
+    "Krokusowa",
+    "Liliowa",
+    "Magnoliowa",
+    "Makowa",
+    "Malwowa",
+    "Nasturcjowa",
+    "Pl. Margaretek",
+    "Przebiśniegowa",
+    "Solankowa",
+    "Słonecznikowa",
+    "Tulipanowa",
+    "Żonkilowa"
+  ],
+  "tpGroupC": [
+    "Chlebowa",
+    "Dobrej Inwestycji",
+    "Fabryczna",
+    "Krucza",
+    "Ks. J. Bryzy",
+    "Kwiatowa",
+    "Nad Strumykiem",
+    "Ogrodowa",
+    "Owocowa",
+    "Pocztowa",
+    "Poznańska – nieparzyste",
+    "Promienista",
+    "Puszczyka",
+    "Różana",
+    "Słoneczna",
+    "Sowia",
+    "St. Zbierskiego",
+    "Szumin",
+    "Zb. Romaszewskiego"
+  ],
+  "locations": [
+    {
+      "id": "tp-a",
+      "name": "Tarnowo Podgórne (strefa A – ul. Ostatnia, Poznańska parzyste i in.)",
+      "shortName": "Tarnowo Podgórne (A)",
+      "group": "Tarnowo Podgórne",
+      "t1Key": "T1_7",
+      "t2Key": "T2_6",
+      "t3Keys": [
+        "T3_2",
+        "T3_3"
+      ],
+      "t3Labels": [
+        "płn. od ul. Poznańskiej",
+        "płd. od ul. Poznańskiej"
+      ],
+      "note": "Gabaryty zależą od strony ul. Poznańskiej: północna (30 III, 14 X), południowa (9 III, 12 X)."
+    },
+    {
+      "id": "tp-b",
+      "name": "Tarnowo Podgórne (strefa B – ul. 23 Października, Makowa, Malwowa i in.)",
+      "shortName": "Tarnowo Podgórne (B)",
+      "group": "Tarnowo Podgórne",
+      "t1Key": "T1_7",
+      "t2Key": "T2_7",
+      "t3Keys": [
+        "T3_2",
+        "T3_3"
+      ],
+      "t3Labels": [
+        "płn. od ul. Poznańskiej",
+        "płd. od ul. Poznańskiej"
+      ],
+      "note": "Te 21 ulic ma zmieszane w grupie I, a segregowane/BIO w grupie II – daty są już połączone."
+    },
+    {
+      "id": "tp-c",
+      "name": "Tarnowo Podgórne (strefa C – ul. Różana, Poznańska nieparzyste i in.)",
+      "shortName": "Tarnowo Podgórne (C)",
+      "group": "Tarnowo Podgórne",
+      "t1Key": "T1_8",
+      "t2Key": "T2_7",
+      "t3Keys": [
+        "T3_2",
+        "T3_3"
+      ],
+      "t3Labels": [
+        "płn. od ul. Poznańskiej",
+        "płd. od ul. Poznańskiej"
+      ],
+      "note": "Gabaryty zależą od strony ul. Poznańskiej: północna (30 III, 14 X), południowa (9 III, 12 X)."
+    },
+    {
+      "id": "baranowo",
+      "name": "Baranowo (pozostałe ulice)",
+      "shortName": "Baranowo",
+      "group": "Baranowo",
+      "t1Key": "T1_1",
+      "t2Key": "T2_2",
+      "t3Keys": [
+        "T3_8"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "baranowo-biale",
+      "name": "Baranowo – Os. Białe, Platynowa, Wierzbowa, Szamotulska (85–61, 44–32)",
+      "shortName": "Baranowo · Os. Białe",
+      "group": "Baranowo",
+      "t1Key": "T1_1",
+      "t2Key": "T2_1",
+      "t3Keys": [
+        "T3_8"
+      ],
+      "t3Labels": [],
+      "keywords": "Os. Biale Platynowa Wierzbowa Szamotulska"
+    },
+    {
+      "id": "baranowo-rubinowe",
+      "name": "Baranowo – Os. Rubinowe",
+      "shortName": "Baranowo · Os. Rubinowe",
+      "group": "Baranowo",
+      "t1Key": "T1_1",
+      "t2Key": "T2_3",
+      "t3Keys": [
+        "T3_8"
+      ],
+      "t3Labels": [],
+      "keywords": "Os. Rubinowe"
+    },
+    {
+      "id": "baranowo-budowlanych",
+      "name": "Baranowo – ul. Budowlanych i Graniczna",
+      "shortName": "Baranowo · Budowlanych",
+      "group": "Baranowo",
+      "t1Key": "T1_2",
+      "t2Key": "T2_2",
+      "t3Keys": [
+        "T3_8"
+      ],
+      "t3Labels": [],
+      "keywords": "Budowlanych Graniczna"
+    },
+    {
+      "id": "przezmierowo-wsch",
+      "name": "Przeźmierowo – część wschodnia",
+      "shortName": "Przeźmierowo (wsch.)",
+      "group": "Przeźmierowo",
+      "t1Key": "T1_2",
+      "t2Key": "T2_3",
+      "t3Keys": [
+        "T3_9"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "przezmierowo-zach",
+      "name": "Przeźmierowo – część zachodnia (bez Os. Ptasiego)",
+      "shortName": "Przeźmierowo (zach.)",
+      "group": "Przeźmierowo",
+      "t1Key": "T1_4",
+      "t2Key": "T2_4",
+      "t3Keys": [
+        "T3_10"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "przezmierowo-ptasie",
+      "name": "Przeźmierowo – Os. Ptasie",
+      "shortName": "Przeźmierowo · Os. Ptasie",
+      "group": "Przeźmierowo",
+      "t1Key": "T1_4",
+      "t2Key": "T2_5",
+      "t3Keys": [
+        "T3_10"
+      ],
+      "t3Labels": [],
+      "keywords": "Os. Ptasie"
+    },
+    {
+      "id": "batorowo",
+      "name": "Batorowo",
+      "shortName": "Batorowo",
+      "group": "Miejscowości",
+      "t1Key": "T1_5",
+      "t2Key": "T2_5",
+      "t3Keys": [
+        "T3_1"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "ceradz",
+      "name": "Ceradz Kościelny",
+      "shortName": "Ceradz Kościelny",
+      "group": "Miejscowości",
+      "t1Key": "T1_9",
+      "t2Key": "T2_10",
+      "t3Keys": [
+        "T3_6"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "chyby",
+      "name": "Chyby",
+      "shortName": "Chyby",
+      "group": "Miejscowości",
+      "t1Key": "T1_1",
+      "t2Key": "T2_1",
+      "t3Keys": [
+        "T3_7"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "gora",
+      "name": "Góra",
+      "shortName": "Góra",
+      "group": "Miejscowości",
+      "t1Key": "T1_3",
+      "t2Key": "T2_8",
+      "t3Keys": [
+        "T3_3"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "jankowice",
+      "name": "Jankowice (bez ul. Zamorskiej)",
+      "shortName": "Jankowice",
+      "group": "Miejscowości",
+      "t1Key": "T1_5",
+      "t2Key": "T2_5",
+      "t3Keys": [
+        "T3_6"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "jankowice-zamorska",
+      "name": "Jankowice – ul. Zamorska",
+      "shortName": "Jankowice · Zamorska",
+      "group": "Miejscowości",
+      "t1Key": "T1_10",
+      "t2Key": "T2_9",
+      "t3Keys": [
+        "T3_6"
+      ],
+      "t3Labels": [],
+      "keywords": "Zamorska",
+      "note": "Ul. Zamorska w Jankowicach ma odbiór wspólnie z Lusówkiem."
+    },
+    {
+      "id": "kokoszczyn",
+      "name": "Kokoszczyn",
+      "shortName": "Kokoszczyn",
+      "group": "Miejscowości",
+      "t1Key": "T1_3",
+      "t2Key": "T2_8",
+      "t3Keys": [
+        "T3_3"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "lusowo",
+      "name": "Lusowo",
+      "shortName": "Lusowo",
+      "group": "Miejscowości",
+      "t1Key": "T1_9",
+      "t2Key": "T2_8",
+      "t3Keys": [
+        "T3_4"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "lusowko",
+      "name": "Lusówko",
+      "shortName": "Lusówko",
+      "group": "Miejscowości",
+      "t1Key": "T1_10",
+      "t2Key": "T2_9",
+      "t3Keys": [
+        "T3_5"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "rumianek",
+      "name": "Rumianek",
+      "shortName": "Rumianek",
+      "group": "Miejscowości",
+      "t1Key": "T1_5",
+      "t2Key": "T2_5",
+      "t3Keys": [
+        "T3_6"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "sady",
+      "name": "Sady",
+      "shortName": "Sady",
+      "group": "Miejscowości",
+      "t1Key": "T1_6",
+      "t2Key": "T2_7",
+      "t3Keys": [
+        "T3_1"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "sieroslaw",
+      "name": "Sierosław",
+      "shortName": "Sierosław",
+      "group": "Miejscowości",
+      "t1Key": "T1_9",
+      "t2Key": "T2_10",
+      "t3Keys": [
+        "T3_6"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "swadzim",
+      "name": "Swadzim",
+      "shortName": "Swadzim",
+      "group": "Miejscowości",
+      "t1Key": "T1_6",
+      "t2Key": "T2_5",
+      "t3Keys": [
+        "T3_1"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "wysogotowo",
+      "name": "Wysogotowo",
+      "shortName": "Wysogotowo",
+      "group": "Miejscowości",
+      "t1Key": "T1_4",
+      "t2Key": "T2_2",
+      "t3Keys": [
+        "T3_4"
+      ],
+      "t3Labels": []
+    },
+    {
+      "id": "wspolnoty",
+      "name": "Zabudowa wielorodzinna – Wspólnoty Mieszkaniowe (pojemniki 1100L)",
+      "shortName": "Wspólnoty (1100L)",
+      "group": "Zabudowa wielorodzinna",
+      "t1Key": "T1_11",
+      "t3Keys": [],
+      "t3Labels": [],
+      "note": "Cotygodniowy odbiór odpadów niesegregowanych (pojemniki 1100L). Segregowane wg strefy miejscowości."
+    }
+  ],
+  "announcements": []
+}

@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "resonant-heuristic-stpdm",
+    "production": "resonant-heuristic-stpdm"
+  }
+}
