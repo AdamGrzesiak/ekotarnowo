@@ -35,7 +35,7 @@ class NotificationService {
     }
 
     try {
-      const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const androidSettings = AndroidInitializationSettings('ic_stat_ekotarnowo');
       const darwinSettings = DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
@@ -79,7 +79,8 @@ class NotificationService {
     return true;
   }
 
-  /// Pure deterministic calculation of all reminder timestamps for upcoming pickups.
+  /// Pure deterministic calculation of all reminder timestamps for upcoming pickups
+  /// plus optional custom monthly reminders.
   static List<ScheduledReminderPreview> computePlannedReminders({
     required List<CollectionDay> schedule,
     required NotificationConfig config,
@@ -87,7 +88,7 @@ class NotificationService {
     DateTime? now,
     int maxTotal = 60,
   }) {
-    if (!config.enabled || config.enabledFractions.isEmpty) {
+    if (!config.enabled && !config.customMonthlyEnabled) {
       return const [];
     }
     final referenceNow = now ?? DateTime.now();
@@ -103,127 +104,166 @@ class NotificationService {
       return h >= config.quietStartHour && h < config.quietEndHour;
     }
 
-    for (final day in schedule) {
-      final matchingItems = day.items
-          .where((item) => config.enabledFractions.contains(item.fraction))
-          .toList();
-      if (matchingItems.isEmpty) continue;
+    if (config.enabled && config.enabledFractions.isNotEmpty) {
+      for (final day in schedule) {
+        final matchingItems = day.items
+            .where((item) => config.enabledFractions.contains(item.fraction))
+            .toList();
+        if (matchingItems.isEmpty) continue;
 
-      final cutoff = DateTime(day.date.year, day.date.month, day.date.day, 7, 0);
-      if (cutoff.isBefore(referenceNow)) continue;
+        final cutoff = DateTime(day.date.year, day.date.month, day.date.day, 7, 0);
+        if (cutoff.isBefore(referenceNow)) continue;
 
-      final fractions = matchingItems.map((e) => e.fraction).toList();
-      final summary = day.summaryLabel(only: config.enabledFractions);
-      final addedTimes = <DateTime>{};
+        final fractions = matchingItems.map((e) => e.fraction).toList();
+        final summary = day.summaryLabel(only: config.enabledFractions);
+        final addedTimes = <DateTime>{};
 
-      void addCandidate(DateTime fireAt, {required bool isMorningFinal}) {
-        if (!fireAt.isAfter(referenceNow)) return;
-        if (!fireAt.isBefore(cutoff)) return;
-        if (addedTimes.contains(fireAt)) return;
-        addedTimes.add(fireAt);
+        void addCandidate(DateTime fireAt, {required bool isMorningFinal}) {
+          if (!fireAt.isAfter(referenceNow)) return;
+          if (!fireAt.isBefore(cutoff)) return;
+          if (addedTimes.contains(fireAt)) return;
+          addedTimes.add(fireAt);
 
-        final daysLeft = TpKom2026Data.dayDifference(fireAt, day.date);
-        final whenWord = daysLeft == 0
-            ? 'Dziś do 7:00'
-            : daysLeft == 1
-                ? 'Jutro odbiór'
-                : 'Za $daysLeft dni odbiór';
+          final daysLeft = TpKom2026Data.dayDifference(fireAt, day.date);
+          final whenWord = daysLeft == 0
+              ? 'Dziś do 7:00'
+              : daysLeft == 1
+                  ? 'Jutro odbiór'
+                  : 'Za $daysLeft dni odbiór';
 
-        final title = isMorningFinal
-            ? 'Dziś odbiór odpadów: $summary'
-            : '$whenWord: $summary';
+          final title = isMorningFinal
+              ? 'Dziś odbiór odpadów: $summary'
+              : '$whenWord: $summary';
 
-        final bioNote = fractions.contains(WasteFraction.bio)
-            ? ' BIO wyłącznie z pojemników.'
-            : '';
-        final body =
-            '$locationLabel · ${TpKom2026Data.formatPolishDate(day.date, withYear: false)}. Wystaw przed posesję do 7:00.$bioNote';
+          final bioNote = fractions.contains(WasteFraction.bio)
+              ? ' BIO wyłącznie z pojemników.'
+              : '';
+          final body =
+              '$locationLabel · ${TpKom2026Data.formatPolishDate(day.date, withYear: false)}. Wystaw przed posesję do 7:00.$bioNote';
+
+          planned.add(
+            ScheduledReminderPreview(
+              id: nextId++,
+              fireAt: fireAt,
+              pickupDate: day.date,
+              title: title,
+              body: body,
+              fractions: fractions,
+              isMorningFinal: isMorningFinal,
+            ),
+          );
+        }
+
+        // 1. Primary lead-time notification(s)
+        final firstDate = day.date.subtract(Duration(days: config.daysBefore));
+        final firstAt = DateTime(
+          firstDate.year,
+          firstDate.month,
+          firstDate.day,
+          config.hour,
+          config.minute,
+        );
+
+        switch (config.repeatFrequency) {
+          case RepeatFrequency.once:
+            addCandidate(firstAt, isMorningFinal: false);
+            break;
+
+          case RepeatFrequency.every2Hours:
+          case RepeatFrequency.every3Hours:
+          case RepeatFrequency.every6Hours:
+            final stepHours = config.repeatFrequency == RepeatFrequency.every2Hours
+                ? 2
+                : config.repeatFrequency == RepeatFrequency.every3Hours
+                    ? 3
+                    : 6;
+            var cursor = firstAt;
+            int scheduledForEvent = 0;
+            int safety = 0;
+            while (cursor.isBefore(cutoff) &&
+                scheduledForEvent < config.maxRepeats &&
+                safety < 24) {
+              safety++;
+              if (scheduledForEvent == 0 || !isInQuietHours(cursor)) {
+                if (cursor.isAfter(referenceNow)) {
+                  addCandidate(cursor, isMorningFinal: false);
+                  scheduledForEvent++;
+                }
+              }
+              cursor = cursor.add(Duration(hours: stepHours));
+            }
+            break;
+
+          case RepeatFrequency.dailyUntilPickup:
+            var cursor = firstAt;
+            int safety = 0;
+            while (cursor.isBefore(cutoff) && safety < 14) {
+              safety++;
+              addCandidate(cursor, isMorningFinal: false);
+              cursor = DateTime(
+                cursor.year,
+                cursor.month,
+                cursor.day + 1,
+                config.hour,
+                config.minute,
+              );
+            }
+            break;
+        }
+
+        // 2. Optional final morning-of-pickup reminder (before 7:00 AM)
+        if (config.morningOfReminder && config.daysBefore > 0) {
+          final morningAt = DateTime(
+            day.date.year,
+            day.date.month,
+            day.date.day,
+            config.morningHour,
+            config.morningMinute,
+          );
+          addCandidate(morningAt, isMorningFinal: true);
+        }
+      }
+    }
+
+    // 3. Optional custom monthly reminder (next 6 upcoming occurrences)
+    if (config.customMonthlyEnabled) {
+      int customId = 9000;
+      int addedMonthly = 0;
+      for (int offset = 0; offset < 12 && addedMonthly < 6; offset++) {
+        final targetMonthDate = DateTime(
+          referenceNow.year,
+          referenceNow.month + offset,
+          1,
+        );
+        final lastDayOfMonth =
+            DateTime(targetMonthDate.year, targetMonthDate.month + 1, 0).day;
+        final clampedDay = config.customMonthlyDay.clamp(1, lastDayOfMonth);
+        final fireAt = DateTime(
+          targetMonthDate.year,
+          targetMonthDate.month,
+          clampedDay,
+          config.customMonthlyHour,
+          config.customMonthlyMinute,
+        );
+        if (!fireAt.isAfter(referenceNow)) continue;
+
+        final label = config.customMonthlyLabel.trim().isEmpty
+            ? 'Przypomnienie EkoTarnowo'
+            : config.customMonthlyLabel.trim();
 
         planned.add(
           ScheduledReminderPreview(
-            id: nextId++,
+            id: customId++,
             fireAt: fireAt,
-            pickupDate: day.date,
-            title: title,
-            body: body,
-            fractions: fractions,
-            isMorningFinal: isMorningFinal,
+            pickupDate: DateTime(fireAt.year, fireAt.month, fireAt.day),
+            title: label,
+            body:
+                '$locationLabel · Comiesięczne przypomnienie ($clampedDay. dnia miesiąca).',
+            fractions: const [],
+            isMorningFinal: false,
           ),
         );
-      }
-
-      // 1. Primary lead-time notification(s)
-      final firstDate = day.date.subtract(Duration(days: config.daysBefore));
-      final firstAt = DateTime(
-        firstDate.year,
-        firstDate.month,
-        firstDate.day,
-        config.hour,
-        config.minute,
-      );
-
-      switch (config.repeatFrequency) {
-        case RepeatFrequency.once:
-          addCandidate(firstAt, isMorningFinal: false);
-          break;
-
-        case RepeatFrequency.every2Hours:
-        case RepeatFrequency.every3Hours:
-        case RepeatFrequency.every6Hours:
-          final stepHours = config.repeatFrequency == RepeatFrequency.every2Hours
-              ? 2
-              : config.repeatFrequency == RepeatFrequency.every3Hours
-                  ? 3
-                  : 6;
-          var cursor = firstAt;
-          int scheduledForEvent = 0;
-          int safety = 0;
-          while (scheduledForEvent < config.maxRepeats &&
-              cursor.isBefore(cutoff) &&
-              safety < 40) {
-            safety++;
-            if (!isInQuietHours(cursor)) {
-              if (cursor.isAfter(referenceNow)) {
-                addCandidate(cursor, isMorningFinal: false);
-                scheduledForEvent++;
-              } else {
-                // Count already-passed slots as elapsed or skip forward
-                scheduledForEvent++;
-              }
-            }
-            cursor = cursor.add(Duration(hours: stepHours));
-          }
-          break;
-
-        case RepeatFrequency.dailyUntilPickup:
-          final startDays = config.daysBefore == 0 ? 0 : config.daysBefore;
-          for (int d = startDays; d >= 1; d--) {
-            final targetDay = day.date.subtract(Duration(days: d));
-            final fire = DateTime(
-              targetDay.year,
-              targetDay.month,
-              targetDay.day,
-              config.hour,
-              config.minute,
-            );
-            addCandidate(fire, isMorningFinal: false);
-          }
-          if (startDays == 0) {
-            addCandidate(firstAt, isMorningFinal: false);
-          }
-          break;
-      }
-
-      // 2. Morning-of final reminder (e.g., 06:15 on pickup day)
-      if (config.morningOfReminder) {
-        final morningAt = DateTime(
-          day.date.year,
-          day.date.month,
-          day.date.day,
-          config.morningHour,
-          config.morningMinute,
-        );
-        addCandidate(morningAt, isMorningFinal: true);
+        addedMonthly++;
       }
     }
 
@@ -255,7 +295,7 @@ class NotificationService {
 
     try {
       await _plugin.cancelAll();
-      if (!config.enabled) return planned;
+      if (!config.enabled && !config.customMonthlyEnabled) return planned;
 
       const details = NotificationDetails(
         android: AndroidNotificationDetails(
@@ -264,7 +304,7 @@ class NotificationService {
           channelDescription: channelDesc,
           importance: Importance.high,
           priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
+          icon: 'ic_stat_ekotarnowo',
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
@@ -325,7 +365,7 @@ class NotificationService {
             channelDescription: channelDesc,
             importance: Importance.high,
             priority: Priority.high,
-            icon: '@mipmap/ic_launcher',
+            icon: 'ic_stat_ekotarnowo',
           ),
           iOS: DarwinNotificationDetails(
             presentAlert: true,
@@ -359,7 +399,7 @@ class NotificationService {
             channelDescription: channelDesc,
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
-            icon: '@mipmap/ic_launcher',
+            icon: 'ic_stat_ekotarnowo',
           ),
           iOS: DarwinNotificationDetails(
             presentAlert: true,

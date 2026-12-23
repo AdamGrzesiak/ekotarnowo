@@ -34,16 +34,16 @@ class HomeWidgetPreviewCard extends StatelessWidget {
     return Center(
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        width: config.compactSize ? 230 : double.infinity,
+        width: config.compactSize ? 185 : double.infinity,
         constraints: const BoxConstraints(maxWidth: 380),
-        padding: const EdgeInsets.all(18),
+        padding: EdgeInsets.all(config.compactSize ? 12 : 18),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [Color(0xFF0F766E), Color(0xFF134E4A)],
           ),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(config.compactSize ? 18 : 24),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF0F766E).withValues(alpha: 0.30),
@@ -63,17 +63,20 @@ class HomeWidgetPreviewCard extends StatelessWidget {
                     locationLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFCCFBF1),
-                      fontSize: 13.5,
+                    style: TextStyle(
+                      color: const Color(0xFFCCFBF1),
+                      fontSize: config.compactSize ? 11.5 : 13.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 if (config.showCountdown && countdown.isNotEmpty) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: config.compactSize ? 7 : 10,
+                      vertical: config.compactSize ? 2 : 3,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF59E0B).withValues(alpha: 0.24),
                       borderRadius: BorderRadius.circular(99),
@@ -83,9 +86,9 @@ class HomeWidgetPreviewCard extends StatelessWidget {
                     ),
                     child: Text(
                       countdown,
-                      style: const TextStyle(
-                        color: Color(0xFFFEF08A),
-                        fontSize: 12.5,
+                      style: TextStyle(
+                        color: const Color(0xFFFEF08A),
+                        fontSize: config.compactSize ? 10.5 : 12.5,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -93,27 +96,29 @@ class HomeWidgetPreviewCard extends StatelessWidget {
                 ],
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: config.compactSize ? 6 : 12),
             Text(
               first?.summaryLabel() ?? 'Brak kolejnych terminów',
-              maxLines: 2,
+              maxLines: config.compactSize ? 1 : 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: Colors.white,
-                fontSize: config.compactSize ? 20 : 22,
+                fontSize: config.compactSize ? 16 : 22,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.3,
                 height: 1.15,
               ),
             ),
-            const SizedBox(height: 5),
+            SizedBox(height: config.compactSize ? 2 : 5),
             Text(
               first != null
                   ? TpKom2026Data.formatPolishDate(first.date, withYear: false)
                   : '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.92),
-                fontSize: 15.5,
+                fontSize: config.compactSize ? 12.5 : 15.5,
                 fontWeight: FontWeight.w700,
               ),
             ),

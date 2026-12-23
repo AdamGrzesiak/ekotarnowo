@@ -281,6 +281,180 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             ),
           ],
+
+          const SizedBox(height: 18),
+
+          // Custom monthly reminder (e.g. chosen day of month for waste fee or own reminder)
+          Row(
+            children: [
+              Icon(Icons.event_repeat_rounded, size: 18, color: scheme.primary),
+              const SizedBox(width: 7),
+              const Text(
+                'Niestandardowe przypomnienie',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  value: cfg.customMonthlyEnabled,
+                  onChanged: (v) =>
+                      _update(cfg.copyWith(customMonthlyEnabled: v)),
+                  title: const Text(
+                    'Wybrany dzień miesiąca',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                  ),
+                  subtitle: Text(
+                    cfg.customMonthlyEnabled
+                        ? '${cfg.customMonthlyDay}. dnia każdego miesiąca o ${cfg.formattedCustomMonthlyTime}'
+                        : 'Np. przypomnienie o opłacie za odpady',
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+                if (cfg.customMonthlyEnabled) ...[
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Dzień miesiąca',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                            DropdownButton<int>(
+                              value: cfg.customMonthlyDay.clamp(1, 28),
+                              underline: const SizedBox.shrink(),
+                              items: List.generate(28, (i) => i + 1)
+                                  .map(
+                                    (d) => DropdownMenuItem<int>(
+                                      value: d,
+                                      child: Text(
+                                        '$d. dzień',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (d) {
+                                if (d != null) {
+                                  _update(cfg.copyWith(customMonthlyDay: d));
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                        const Divider(height: 20),
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Godzina',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                            FilledButton.tonalIcon(
+                              onPressed: () async {
+                                final picked = await showTimePicker(
+                                  context: context,
+                                  initialTime: TimeOfDay(
+                                    hour: cfg.customMonthlyHour,
+                                    minute: cfg.customMonthlyMinute,
+                                  ),
+                                  helpText: 'Godzina przypomnienia',
+                                );
+                                if (picked != null) {
+                                  await _update(
+                                    cfg.copyWith(
+                                      customMonthlyHour: picked.hour,
+                                      customMonthlyMinute: picked.minute,
+                                    ),
+                                  );
+                                }
+                              },
+                              icon: const Icon(Icons.access_time_rounded, size: 18),
+                              label: Text(
+                                cfg.formattedCustomMonthlyTime,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Divider(height: 20),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            'Treść przypomnienia',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                          subtitle: Text(
+                            cfg.customMonthlyLabel,
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                          trailing: const Icon(Icons.edit_outlined, size: 18),
+                          onTap: () async {
+                            final controller =
+                                TextEditingController(text: cfg.customMonthlyLabel);
+                            final saved = await showDialog<String>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                title: const Text('Treść przypomnienia'),
+                                content: TextField(
+                                  controller: controller,
+                                  maxLength: 80,
+                                  decoration: const InputDecoration(
+                                    hintText: 'np. Opłata za odbiór odpadów',
+                                  ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.of(ctx).pop(),
+                                    child: const Text('Anuluj'),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () => Navigator.of(ctx)
+                                        .pop(controller.text.trim()),
+                                    child: const Text('Zapisz'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            controller.dispose();
+                            if (saved != null && saved.isNotEmpty) {
+                              await _update(
+                                cfg.copyWith(customMonthlyLabel: saved),
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );

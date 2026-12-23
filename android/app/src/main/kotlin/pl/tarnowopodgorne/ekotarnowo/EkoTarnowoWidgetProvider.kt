@@ -19,14 +19,20 @@ class EkoTarnowoWidgetProvider : AppWidgetProvider() {
                 "HomeWidgetPreferences",
                 Context.MODE_PRIVATE
             )
-            val views = RemoteViews(context.packageName, R.layout.eko_tarnowo_widget).apply {
+            val compactMode = widgetData.getBoolean("compact_mode", false)
+            val layoutId = if (compactMode) {
+                R.layout.eko_tarnowo_widget_compact
+            } else {
+                R.layout.eko_tarnowo_widget
+            }
+
+            val views = RemoteViews(context.packageName, layoutId).apply {
                 val location = widgetData.getString("location_title", "Tarnowo Podgórne")
                 val nextTitle = widgetData.getString("next_title", "Otwórz EkoTarnowo")
                 val nextDate = widgetData.getString("next_date", "")
                 val nextCountdown = widgetData.getString("next_countdown", "")
                 val secondLine = widgetData.getString("second_line", "")
                 val thirdLine = widgetData.getString("third_line", "")
-                val compactMode = widgetData.getBoolean("compact_mode", false)
 
                 setTextViewText(R.id.widget_location, location)
                 setTextViewText(R.id.widget_next_title, nextTitle)
@@ -39,22 +45,24 @@ class EkoTarnowoWidgetProvider : AppWidgetProvider() {
                     setTextViewText(R.id.widget_countdown, nextCountdown)
                 }
 
-                val hasExtra = !compactMode && (!secondLine.isNullOrEmpty() || !thirdLine.isNullOrEmpty())
-                if (!hasExtra) {
-                    setViewVisibility(R.id.widget_extra_box, View.GONE)
-                } else {
-                    setViewVisibility(R.id.widget_extra_box, View.VISIBLE)
-                    if (secondLine.isNullOrEmpty()) {
-                        setViewVisibility(R.id.widget_second_line, View.GONE)
+                if (!compactMode) {
+                    val hasExtra = !secondLine.isNullOrEmpty() || !thirdLine.isNullOrEmpty()
+                    if (!hasExtra) {
+                        setViewVisibility(R.id.widget_extra_box, View.GONE)
                     } else {
-                        setViewVisibility(R.id.widget_second_line, View.VISIBLE)
-                        setTextViewText(R.id.widget_second_line, secondLine)
-                    }
-                    if (thirdLine.isNullOrEmpty()) {
-                        setViewVisibility(R.id.widget_third_line, View.GONE)
-                    } else {
-                        setViewVisibility(R.id.widget_third_line, View.VISIBLE)
-                        setTextViewText(R.id.widget_third_line, thirdLine)
+                        setViewVisibility(R.id.widget_extra_box, View.VISIBLE)
+                        if (secondLine.isNullOrEmpty()) {
+                            setViewVisibility(R.id.widget_second_line, View.GONE)
+                        } else {
+                            setViewVisibility(R.id.widget_second_line, View.VISIBLE)
+                            setTextViewText(R.id.widget_second_line, secondLine)
+                        }
+                        if (thirdLine.isNullOrEmpty()) {
+                            setViewVisibility(R.id.widget_third_line, View.GONE)
+                        } else {
+                            setViewVisibility(R.id.widget_third_line, View.VISIBLE)
+                            setTextViewText(R.id.widget_third_line, thirdLine)
+                        }
                     }
                 }
 

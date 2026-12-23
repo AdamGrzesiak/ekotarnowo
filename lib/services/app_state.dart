@@ -252,7 +252,7 @@ class AppState extends ChangeNotifier {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kNotifConfig, _notificationConfig.encode());
-    if (_notificationConfig.enabled) {
+    if (_notificationConfig.enabled || _notificationConfig.customMonthlyEnabled) {
       await NotificationService.instance.requestPermissions();
     }
     await _syncBackgroundServices();

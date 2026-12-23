@@ -194,24 +194,12 @@ class DashboardScreen extends StatelessWidget {
                     const SizedBox(height: 20),
 
                     // Per-type quick status grid
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Najbliższe odbiory wg rodzaju',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          TpKom2026Data.formatShortDate(today),
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    const Text(
+                      'Najbliższe odbiory wg rodzaju',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     GridView.count(

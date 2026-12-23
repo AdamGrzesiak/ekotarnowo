@@ -68,6 +68,11 @@ class NotificationConfig {
       WasteFraction.trees,
       WasteFraction.bulky,
     },
+    this.customMonthlyEnabled = false,
+    this.customMonthlyDay = 15,
+    this.customMonthlyHour = 10,
+    this.customMonthlyMinute = 0,
+    this.customMonthlyLabel = 'Opłata za odbiór odpadów',
   });
 
   final bool enabled;
@@ -97,6 +102,13 @@ class NotificationConfig {
 
   final Set<WasteFraction> enabledFractions;
 
+  /// Optional custom monthly reminder on a chosen day of each month (1..28).
+  final bool customMonthlyEnabled;
+  final int customMonthlyDay;
+  final int customMonthlyHour;
+  final int customMonthlyMinute;
+  final String customMonthlyLabel;
+
   NotificationConfig copyWith({
     bool? enabled,
     int? daysBefore,
@@ -111,6 +123,11 @@ class NotificationConfig {
     int? quietStartHour,
     int? quietEndHour,
     Set<WasteFraction>? enabledFractions,
+    bool? customMonthlyEnabled,
+    int? customMonthlyDay,
+    int? customMonthlyHour,
+    int? customMonthlyMinute,
+    String? customMonthlyLabel,
   }) {
     return NotificationConfig(
       enabled: enabled ?? this.enabled,
@@ -126,6 +143,11 @@ class NotificationConfig {
       quietStartHour: quietStartHour ?? this.quietStartHour,
       quietEndHour: quietEndHour ?? this.quietEndHour,
       enabledFractions: enabledFractions ?? this.enabledFractions,
+      customMonthlyEnabled: customMonthlyEnabled ?? this.customMonthlyEnabled,
+      customMonthlyDay: customMonthlyDay ?? this.customMonthlyDay,
+      customMonthlyHour: customMonthlyHour ?? this.customMonthlyHour,
+      customMonthlyMinute: customMonthlyMinute ?? this.customMonthlyMinute,
+      customMonthlyLabel: customMonthlyLabel ?? this.customMonthlyLabel,
     );
   }
 
@@ -134,6 +156,9 @@ class NotificationConfig {
 
   String get formattedMorningTime =>
       '${morningHour.toString().padLeft(2, '0')}:${morningMinute.toString().padLeft(2, '0')}';
+
+  String get formattedCustomMonthlyTime =>
+      '${customMonthlyHour.toString().padLeft(2, '0')}:${customMonthlyMinute.toString().padLeft(2, '0')}';
 
   String get leadLabel {
     switch (daysBefore) {
@@ -166,6 +191,11 @@ class NotificationConfig {
         'quietStartHour': quietStartHour,
         'quietEndHour': quietEndHour,
         'enabledFractions': enabledFractions.map((e) => e.id).toList(),
+        'customMonthlyEnabled': customMonthlyEnabled,
+        'customMonthlyDay': customMonthlyDay,
+        'customMonthlyHour': customMonthlyHour,
+        'customMonthlyMinute': customMonthlyMinute,
+        'customMonthlyLabel': customMonthlyLabel,
       };
 
   factory NotificationConfig.fromJson(Map<String, dynamic> json) {
@@ -188,6 +218,13 @@ class NotificationConfig {
       quietStartHour: json['quietStartHour'] as int? ?? 22,
       quietEndHour: json['quietEndHour'] as int? ?? 6,
       enabledFractions: rawFractions.isEmpty ? WasteFraction.values.toSet() : rawFractions,
+      customMonthlyEnabled: json['customMonthlyEnabled'] as bool? ?? false,
+      customMonthlyDay: (json['customMonthlyDay'] as int? ?? 15).clamp(1, 28),
+      customMonthlyHour: (json['customMonthlyHour'] as int? ?? 10).clamp(0, 23),
+      customMonthlyMinute: (json['customMonthlyMinute'] as int? ?? 0).clamp(0, 59),
+      customMonthlyLabel: (json['customMonthlyLabel'] as String?)?.trim().isNotEmpty == true
+          ? (json['customMonthlyLabel'] as String).trim()
+          : 'Opłata za odbiór odpadów',
     );
   }
 
