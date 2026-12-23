@@ -384,6 +384,18 @@ class MoreScreen extends StatelessWidget {
               ],
             ),
           ),
+
+          const SizedBox(height: 20),
+          Center(
+            child: Text(
+              'EkoTarnowo · wersja 1.0.2 (3)',
+              style: TextStyle(
+                fontSize: 12,
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
         ],
       ),
     );

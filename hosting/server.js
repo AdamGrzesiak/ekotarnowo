@@ -64,8 +64,14 @@ async function sendAnnouncementPush(ann) {
     return { sent: false, error: 'FCM nie jest skonfigurowane.' };
   }
   try {
-    const isUrgent = ann.severity === 'warning' || ann.severity === 'urgent';
-    const prefix = isUrgent ? 'Pilny komunikat TP-KOM' : 'Komunikat TP-KOM';
+    const isUrgent = ann.severity === 'urgent';
+    const isWarn = ann.severity === 'warning';
+    const prefix = isUrgent
+      ? 'Pilny komunikat TP-KOM'
+      : isWarn
+        ? 'Uwaga · TP-KOM'
+        : 'Komunikat TP-KOM';
+    const color = isUrgent ? '#DC2626' : isWarn ? '#EAB308' : '#2563EB';
     const notifTitle = ann.title ? `${prefix}: ${ann.title}` : prefix;
     const messageId = await messagingAdmin.send({
       topic: FCM_ANNOUNCEMENTS_TOPIC,
@@ -85,6 +91,7 @@ async function sendAnnouncementPush(ann) {
         notification: {
           channelId: 'ekotarnowo_announcements_v2',
           icon: 'ic_stat_ekotarnowo',
+          color,
           sound: 'default',
           priority: 'max',
           visibility: 'public',

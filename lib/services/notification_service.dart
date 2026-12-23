@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -421,9 +423,18 @@ class NotificationService {
     await initialize();
     if (kIsWeb || !_initialized) return;
     try {
-      final isUrgent = announcement.severity == 'warning' ||
-          announcement.severity == 'urgent';
-      final prefix = isUrgent ? 'Pilny komunikat TP-KOM' : 'Komunikat TP-KOM';
+      final isUrgent = announcement.severity == 'urgent';
+      final isWarn = announcement.severity == 'warning';
+      final prefix = isUrgent
+          ? 'Pilny komunikat TP-KOM'
+          : isWarn
+              ? 'Uwaga · TP-KOM'
+              : 'Komunikat TP-KOM';
+      final notifColor = isUrgent
+          ? const Color(0xFFDC2626) // czerwony (pilne)
+          : isWarn
+              ? const Color(0xFFEAB308) // żółty (uwaga)
+              : const Color(0xFF2563EB); // niebieski (info)
       final title = announcement.title.trim().isNotEmpty
           ? '$prefix: ${announcement.title.trim()}'
           : prefix;
@@ -444,6 +455,7 @@ class NotificationService {
             playSound: true,
             enableVibration: true,
             visibility: NotificationVisibility.public,
+            color: notifColor,
             ticker: title,
             icon: 'ic_stat_ekotarnowo',
             styleInformation: BigTextStyleInformation(body),

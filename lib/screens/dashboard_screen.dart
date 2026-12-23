@@ -130,27 +130,36 @@ class DashboardScreen extends StatelessWidget {
                     if (appState.activeAnnouncements.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       ...appState.activeAnnouncements.map((ann) {
+                        final isUrgent = ann.severity == 'urgent';
                         final isWarn = ann.severity == 'warning';
-                        final accent = isWarn
-                            ? const Color(0xFFD97706)
-                            : scheme.primary;
+                        final accent = isUrgent
+                            ? const Color(0xFFDC2626) // czerwony (pilne)
+                            : isWarn
+                                ? const Color(0xFFCA8A04) // żółty (uwaga)
+                                : const Color(0xFF2563EB); // niebieski (info)
+                        final bgColor = isWarn
+                            ? const Color(0xFFFACC15).withValues(alpha: 0.18)
+                            : accent.withValues(alpha: 0.12);
+                        final icon = isUrgent
+                            ? Icons.error_outline_rounded
+                            : isWarn
+                                ? Icons.warning_amber_rounded
+                                : Icons.info_outline_rounded;
                         return Container(
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.12),
+                            color: bgColor,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: accent.withValues(alpha: 0.35),
+                              color: accent.withValues(alpha: 0.45),
                             ),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Icon(
-                                isWarn
-                                    ? Icons.campaign_rounded
-                                    : Icons.info_outline_rounded,
+                                icon,
                                 color: accent,
                                 size: 20,
                               ),
