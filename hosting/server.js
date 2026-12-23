@@ -1,7 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { initializeApp, getApps, getApp } = require('firebase-admin/app');
+const { initializeApp, getApps, getApp, cert } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
@@ -33,10 +33,11 @@ const firebaseWebConfig = fs.existsSync(FIREBASE_CONFIG_PATH)
   ? JSON.parse(fs.readFileSync(FIREBASE_CONFIG_PATH, 'utf8'))
   : null;
 
-// Initialize Firebase Admin SDK (Auth uses public certs + projectId; Firestore & FCM use Cloud Run ADC)
+// Initialize Firebase Admin SDK (Auth uses public certs + projectId; Firestore uses Cloud Run ADC)
 let db = null;
 let authAdmin = null;
 let messagingAdmin = null;
+let fcmProjectId = null;
 let firebaseInitError = null;
 const hasAdcOrCloudRun = Boolean(
   process.env.K_SERVICE ||
@@ -53,10 +54,31 @@ try {
     const databaseId = firebaseWebConfig?.firestoreDatabaseId || 'ekotarnowo-db';
     db = getFirestore(app, databaseId);
     messagingAdmin = getMessaging(app);
+    fcmProjectId = projectId || null;
   }
 } catch (err) {
   firebaseInitError = err.message;
   console.warn('Firebase Admin initialization warning:', err.message);
+}
+
+// Optional dedicated free Firebase Spark project for FCM pushes (via FCM_SERVICE_ACCOUNT_JSON)
+if (process.env.FCM_SERVICE_ACCOUNT_JSON) {
+  try {
+    const rawVal = process.env.FCM_SERVICE_ACCOUNT_JSON.trim();
+    const jsonStr = rawVal.startsWith('{')
+      ? rawVal
+      : Buffer.from(rawVal, 'base64').toString('utf8');
+    const sa = JSON.parse(jsonStr);
+    const fcmApp = initializeApp(
+      { credential: cert(sa), projectId: sa.project_id },
+      'fcm-push'
+    );
+    messagingAdmin = getMessaging(fcmApp);
+    fcmProjectId = sa.project_id || null;
+    console.log('Dedicated FCM push project initialized:', fcmProjectId);
+  } catch (err) {
+    console.warn('Dedicated FCM_SERVICE_ACCOUNT_JSON init error:', err.message);
+  }
 }
 
 async function sendAnnouncementPush(ann) {
@@ -350,6 +372,7 @@ const server = http.createServer(async (req, res) => {
         version: active.obj.version,
         storage: active.source,
         firestoreConfigured: Boolean(db),
+        fcmProject: fcmProjectId,
         firebaseInitError,
       });
       return;
