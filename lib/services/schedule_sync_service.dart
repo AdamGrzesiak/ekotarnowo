@@ -17,12 +17,14 @@ class ScheduleSyncResult {
     required this.dataset,
     this.message,
     this.checkedAt,
+    this.newAnnouncements = const [],
   });
 
   final ScheduleSyncStatus status;
   final ScheduleDataset dataset;
   final String? message;
   final DateTime? checkedAt;
+  final List<ScheduleAnnouncement> newAnnouncements;
 }
 
 /// Manages over-the-air (OTA) schedule updates from a hosted `schedule.json` URL,
@@ -40,6 +42,7 @@ class ScheduleSyncService {
   static const _kCustomScheduleUrl = 'ekotarnowo_custom_schedule_url';
   static const _kLastCheckedIso = 'ekotarnowo_schedule_last_checked';
   static const _kIsRemoteSource = 'ekotarnowo_schedule_is_remote';
+  static const _kSeenAnnouncementIds = 'ekotarnowo_seen_announcement_ids';
 
   Future<String> getConfiguredUrl() async {
     final prefs = await SharedPreferences.getInstance();
@@ -97,6 +100,42 @@ class ScheduleSyncService {
     await prefs.setBool(_kIsRemoteSource, false);
   }
 
+  Future<List<ScheduleAnnouncement>> _detectAndRecordNewAnnouncements({
+    required SharedPreferences prefs,
+    required ScheduleDataset previous,
+    required ScheduleDataset remote,
+    required DateTime now,
+  }) async {
+    final storedSeen = prefs.getStringList(_kSeenAnnouncementIds);
+    final seenIds = storedSeen != null
+        ? storedSeen.toSet()
+        : previous.announcements
+            .map((a) => a.id)
+            .where((id) => id.isNotEmpty)
+            .toSet();
+
+    final activeRemote = remote.activeAnnouncements(now);
+    final newlyAdded = <ScheduleAnnouncement>[];
+    for (final announcement in activeRemote) {
+      final key = announcement.id.isNotEmpty
+          ? announcement.id
+          : '${announcement.title}|${announcement.body}';
+      if (!seenIds.contains(key)) {
+        newlyAdded.add(announcement);
+        seenIds.add(key);
+      }
+    }
+
+    if (storedSeen == null || newlyAdded.isNotEmpty) {
+      // Keep the stored list bounded to the most recent 100 IDs
+      final list = seenIds.toList();
+      final trimmed = list.length > 100 ? list.sublist(list.length - 100) : list;
+      await prefs.setStringList(_kSeenAnnouncementIds, trimmed);
+    }
+
+    return newlyAdded;
+  }
+
   /// Downloads and validates `schedule.json` from [urlOverride] or configured URL.
   Future<ScheduleSyncResult> checkForUpdates({
     http.Client? client,
@@ -127,7 +166,10 @@ class ScheduleSyncService {
     try {
       final response = await httpClient.get(
         uri,
-        headers: const {'Accept': 'application/json'},
+        headers: const {
+          'Accept': 'application/json',
+          'Cache-Control': 'no-cache',
+        },
       ).timeout(const Duration(seconds: 12));
 
       if (response.statusCode != 200) {
@@ -143,6 +185,13 @@ class ScheduleSyncService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_kLastCheckedIso, now.toIso8601String());
 
+      final newAnnouncements = await _detectAndRecordNewAnnouncements(
+        prefs: prefs,
+        previous: current,
+        remote: remote,
+        now: now,
+      );
+
       final wasRemote = prefs.getBool(_kIsRemoteSource) ?? false;
       final isNewer = remote.isNewerThan(current.version);
       final hasDifferentContent = remote.encode() != current.encode();
@@ -154,6 +203,7 @@ class ScheduleSyncService {
           status: ScheduleSyncStatus.updated,
           dataset: remote,
           checkedAt: now,
+          newAnnouncements: newAnnouncements,
           message: 'Zaktualizowano harmonogram do wersji ${remote.version} (rok ${remote.year}).',
         );
       }
@@ -168,6 +218,7 @@ class ScheduleSyncService {
         status: ScheduleSyncStatus.upToDate,
         dataset: remote,
         checkedAt: now,
+        newAnnouncements: newAnnouncements,
         message: 'Harmonogram jest aktualny (wersja ${remote.version}).',
       );
     } catch (e) {

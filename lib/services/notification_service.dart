@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../data/tpkom_2026_data.dart';
 import '../models/notification_config.dart';
+import '../models/schedule_dataset.dart';
 import '../models/waste_models.dart';
 
 class NotificationService {
@@ -19,6 +20,11 @@ class NotificationService {
   static const String channelName = 'Przypomnienia o odbiorze odpadów';
   static const String channelDesc =
       'Powiadomienia o zbliżających się terminach odbioru odpadów w Gminie Tarnowo Podgórne.';
+
+  static const String announcementChannelId = 'ekotarnowo_announcements';
+  static const String announcementChannelName = 'Komunikaty TP-KOM';
+  static const String announcementChannelDesc =
+      'Ważne komunikaty i ogłoszenia publikowane przez TP-KOM dla mieszkańców.';
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -377,6 +383,46 @@ class NotificationService {
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  Future<void> showAnnouncementNotification(
+    ScheduleAnnouncement announcement,
+  ) async {
+    await initialize();
+    if (kIsWeb || !_initialized) return;
+    try {
+      final isWarning = announcement.severity == 'warning';
+      final prefix = isWarning ? 'Pilny komunikat TP-KOM' : 'Komunikat TP-KOM';
+      final title = announcement.title.trim().isNotEmpty
+          ? '$prefix: ${announcement.title.trim()}'
+          : prefix;
+      final body = announcement.body.trim();
+      final notifId = 80000 + (announcement.id.hashCode.abs() % 10000);
+
+      await _plugin.show(
+        id: notifId,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            announcementChannelId,
+            announcementChannelName,
+            channelDescription: announcementChannelDesc,
+            importance: Importance.high,
+            priority: Priority.high,
+            icon: 'ic_stat_ekotarnowo',
+            styleInformation: BigTextStyleInformation(body),
+          ),
+          iOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+          ),
+        ),
+      );
+    } catch (_) {
+      // Safe no-op
     }
   }
 

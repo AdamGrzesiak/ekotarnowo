@@ -257,7 +257,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
         'Access-Control-Allow-Origin': '*',
-        'Cache-Control': 'public, max-age=60',
+        'Cache-Control': 'no-cache, must-revalidate',
       });
       if (req.method === 'HEAD') {
         res.end();

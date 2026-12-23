@@ -133,14 +133,23 @@ class AppState extends ChangeNotifier {
       await _syncBackgroundServices();
     }
 
-    // Fetch hosted JSON on startup if not yet on hosted source or >6h elapsed
-    if (autoCheckUpdates &&
-        _remoteScheduleUrl.isNotEmpty &&
-        (!_isRemoteDataset ||
-            _lastCheckedAt == null ||
-            DateTime.now().difference(_lastCheckedAt!).inHours >= 6)) {
+    // Always fetch hosted JSON on startup so admin announcements appear immediately
+    if (autoCheckUpdates && _remoteScheduleUrl.isNotEmpty) {
       checkForScheduleUpdates(silent: true);
     }
+  }
+
+  /// Called when the app returns to foreground so new admin announcements
+  /// appear immediately without waiting for the periodic background task.
+  Future<void> onAppResumed() async {
+    if (!autoCheckUpdates || _checkingUpdates || _remoteScheduleUrl.isEmpty) {
+      return;
+    }
+    final last = _lastCheckedAt;
+    if (last != null && DateTime.now().difference(last).inSeconds < 30) {
+      return;
+    }
+    await checkForScheduleUpdates(silent: true);
   }
 
   void _rebuildSchedule() {
@@ -177,6 +186,10 @@ class AppState extends ChangeNotifier {
         _rebuildSchedule();
         if (_onboardingCompleted) {
           await _syncBackgroundServices();
+        }
+        for (final announcement in result.newAnnouncements) {
+          await NotificationService.instance
+              .showAnnouncementNotification(announcement);
         }
       }
       return result;

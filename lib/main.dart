@@ -16,27 +16,52 @@ Future<void> main() async {
   runApp(EkoTarnowoApp(appState: appState));
 }
 
-class EkoTarnowoApp extends StatelessWidget {
+class EkoTarnowoApp extends StatefulWidget {
   const EkoTarnowoApp({super.key, required this.appState});
 
   final AppState appState;
 
   @override
+  State<EkoTarnowoApp> createState() => _EkoTarnowoAppState();
+}
+
+class _EkoTarnowoAppState extends State<EkoTarnowoApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      widget.appState.onAppResumed();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: appState,
+      listenable: widget.appState,
       builder: (context, _) {
         return MaterialApp(
           title: 'EkoTarnowo',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
-          themeMode: appState.themeMode,
-          home: !appState.loaded
+          themeMode: widget.appState.themeMode,
+          home: !widget.appState.loaded
               ? const _SplashScreen()
-              : appState.onboardingCompleted
-                  ? HomeShell(appState: appState)
-                  : OnboardingScreen(appState: appState),
+              : widget.appState.onboardingCompleted
+                  ? HomeShell(appState: widget.appState)
+                  : OnboardingScreen(appState: widget.appState),
         );
       },
     );

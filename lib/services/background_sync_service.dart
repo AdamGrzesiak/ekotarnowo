@@ -57,8 +57,14 @@ void ekoTarnowoCallbackDispatcher() {
         config: widgetConfig,
       );
 
-      // 4. Notify user if a brand-new schedule version was installed in background
-      if (syncRes.status == ScheduleSyncStatus.updated && notifConfig.enabled) {
+      // 4. Notify user immediately about new TP-KOM announcements or schedule update
+      if (syncRes.newAnnouncements.isNotEmpty) {
+        for (final announcement in syncRes.newAnnouncements) {
+          await NotificationService.instance
+              .showAnnouncementNotification(announcement);
+        }
+      } else if (syncRes.status == ScheduleSyncStatus.updated &&
+          notifConfig.enabled) {
         await NotificationService.instance.showScheduleUpdatedNotification(
           version: dataset.version,
           year: dataset.year,
@@ -84,9 +90,9 @@ class BackgroundSyncService {
       await Workmanager().registerPeriodicTask(
         kBackgroundSyncUniqueName,
         kBackgroundSyncTaskName,
-        frequency: const Duration(hours: 12),
+        frequency: const Duration(minutes: 15),
         existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
-        constraints: Constraints(networkType: NetworkType.notRequired),
+        constraints: Constraints(networkType: NetworkType.connected),
       );
       _registered = true;
     } catch (_) {

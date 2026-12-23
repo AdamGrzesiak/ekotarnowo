@@ -224,11 +224,18 @@ void main() {
       final res = await appState.checkForScheduleUpdates(client: mockClient);
 
       expect(res.status, ScheduleSyncStatus.updated);
+      expect(res.newAnnouncements.length, 1);
+      expect(res.newAnnouncements.first.id, 'holiday-2027');
       expect(appState.dataset.version, '2027.1');
       expect(appState.dataset.year, 2027);
       expect(appState.isRemoteDataset, isTrue);
       expect(appState.activeAnnouncements.length, 1);
       expect(appState.activeAnnouncements.first.title, 'Zmiana świąteczna TP-KOM');
+
+      // Second check with same announcement should not report it as new again
+      final res2 = await appState.checkForScheduleUpdates(client: mockClient);
+      expect(res2.status, ScheduleSyncStatus.upToDate);
+      expect(res2.newAnnouncements, isEmpty);
 
       // Reloading AppState from SharedPreferences keeps cached 2027.1 schedule
       final reloaded = AppState(
