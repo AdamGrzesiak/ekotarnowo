@@ -256,10 +256,17 @@ async function getPublishHistory(limit = 20) {
   }
 }
 
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'same-origin',
+};
+
 function sendJson(res, status, payload, extraHeaders = {}) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    ...SECURITY_HEADERS,
     ...extraHeaders,
   });
   res.end(JSON.stringify(payload));
@@ -319,11 +326,16 @@ const server = http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
 
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, DELETE, HEAD, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization',
-    });
+    if (urlPath === '/schedule.json' || urlPath === '/api/schedule.json') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Accept',
+      });
+      res.end();
+      return;
+    }
+    res.writeHead(204, SECURITY_HEADERS);
     res.end();
     return;
   }
@@ -339,6 +351,7 @@ const server = http.createServer(async (req, res) => {
         'Content-Type': 'application/json; charset=utf-8',
         'Access-Control-Allow-Origin': '*',
         'Cache-Control': 'no-cache, must-revalidate',
+        'X-Content-Type-Options': 'nosniff',
       });
       if (req.method === 'HEAD') {
         res.end();
@@ -372,8 +385,6 @@ const server = http.createServer(async (req, res) => {
         version: active.obj.version,
         storage: active.source,
         firestoreConfigured: Boolean(db),
-        fcmProject: fcmProjectId,
-        firebaseInitError,
       });
       return;
     }
@@ -393,6 +404,9 @@ const server = http.createServer(async (req, res) => {
         storage: active.source,
         publishedBy: active.publishedBy,
         publishedAt: active.publishedAt,
+        fcmConfigured: Boolean(messagingAdmin),
+        fcmProject: fcmProjectId,
+        firebaseInitError,
         dataset: active.obj,
         history,
       });
@@ -443,6 +457,11 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
+      const active = await getActiveSchedule(true);
+      const currentAnnouncements = Array.isArray(active.obj.announcements)
+        ? active.obj.announcements
+        : [];
+
       let publishedAnn = null;
       if (body.announcement && body.announcement.title && body.announcement.body) {
         const ann = {
@@ -457,12 +476,13 @@ const server = http.createServer(async (req, res) => {
           ann.expiresAt = String(body.announcement.expiresAt).trim();
         }
         publishedAnn = ann;
-        dataset.announcements = [ann, ...(Array.isArray(dataset.announcements) ? dataset.announcements : [])];
+        dataset.announcements = [ann, ...currentAnnouncements];
       } else if (body.clearAnnouncements) {
         dataset.announcements = [];
+      } else {
+        dataset.announcements = currentAnnouncements;
       }
 
-      const active = await getActiveSchedule(true);
       const diff = diffSchedules(active.obj, dataset);
       const { publishedAt } = await persistSchedule(
         dataset,
@@ -482,6 +502,7 @@ const server = http.createServer(async (req, res) => {
         publishedBy: authCheck.user.email,
         scheduleUrl: '/schedule.json',
         pushSent: pushResult.sent,
+        pushError: publishedAnn && !pushResult.sent ? (pushResult.error || null) : null,
       });
       return;
     }
@@ -553,6 +574,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         'Content-Type': 'image/png',
         'Cache-Control': 'public, max-age=86400',
+        'X-Content-Type-Options': 'nosniff',
       });
       res.end(logoBuf);
       return;
@@ -568,6 +590,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'public, max-age=3600',
+        ...SECURITY_HEADERS,
       });
       if (req.method === 'HEAD') {
         res.end();
@@ -581,6 +604,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-cache',
+        ...SECURITY_HEADERS,
       });
       if (req.method === 'HEAD') {
         res.end();

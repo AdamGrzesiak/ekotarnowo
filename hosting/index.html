@@ -237,6 +237,9 @@
       padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px;
       background: var(--surface-2); margin-bottom: 10px;
     }
+    .ann-item.expired {
+      opacity: 0.65;
+    }
     .ann-title { font-weight: 700; font-size: 14.5px; margin-bottom: 3px; }
     .ann-body { font-size: 13.5px; color: #475569; margin-bottom: 6px; }
     .chip {
@@ -332,9 +335,17 @@
           <div class="kpi">
             <div class="k">Aktywne komunikaty</div>
             <div class="v" id="k-ann">–</div>
-            <div class="s">widoczne w aplikacji</div>
+            <div class="s" id="k-ann-sub">widoczne w aplikacji</div>
+          </div>
+          <div class="kpi">
+            <div class="k">Powiadomienia push</div>
+            <div class="v" id="k-fcm">–</div>
+            <div class="s" id="k-fcm-sub">FCM</div>
           </div>
         </div>
+
+        <div id="init-warning" class="alert alert-warn hidden" style="margin-top:0; margin-bottom:18px;"></div>
+        <div id="overview-status" class="alert hidden" style="margin-top:0; margin-bottom:18px;"></div>
 
         <div class="card">
           <h2>Publiczny endpoint dla aplikacji mobilnej</h2>
@@ -456,7 +467,7 @@
       <section id="tab-announcements" class="hidden">
         <div class="card">
           <h2>Dodaj komunikat dla mieszkańców</h2>
-          <p class="card-sub">Komunikat pojawi się na ekranie głównym aplikacji EkoTarnowo bez konieczności ponownego konwertowania harmonogramu (wersja podbije się automatycznie).</p>
+          <p class="card-sub">Komunikat pojawi się na ekranie głównym aplikacji EkoTarnowo bez konieczności ponownego konwertowania harmonogramu (numer wersji harmonogramu pozostaje bez zmian; aktualizowana jest data <code>updatedAt</code> oraz wysyłany jest push FCM).</p>
 
           <label for="new-ann-title">Tytuł</label>
           <input id="new-ann-title" type="text" maxlength="120" placeholder="np. Zmiana terminu odbioru – Boże Ciało" />
@@ -532,7 +543,7 @@
                   <th>Rok</th>
                   <th>Akcja</th>
                   <th>Zmiany dat</th>
-                  <th>Data publikacji (UTC)</th>
+                  <th>Data publikacji</th>
                   <th>Administrator</th>
                 </tr>
               </thead>
@@ -583,6 +594,35 @@
     let currentUser = null;
     let dashboardData = null;
     let lastConvertedDataset = null;
+    let lastConvertedMeta = null;
+
+    function getTodayIsoLocal() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isAnnouncementExpired(ann) {
+      if (!ann || !ann.expiresAt) return false;
+      const exp = String(ann.expiresAt).slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(exp)) return false;
+      return exp < getTodayIsoLocal();
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '–';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso).replace('T', ' ').replace('Z', '');
+      return d.toLocaleString('pl-PL', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
 
     function showAlert(id, type, text) {
       const el = document.getElementById(id);
@@ -641,13 +681,33 @@
       document.getElementById('k-year').textContent = `Rok ${ds.year}`;
       document.getElementById('k-src').textContent = data.storage === 'firestore' ? 'Hostowany JSON' : 'Kopia zapasowa';
       document.getElementById('k-pub').textContent = data.publishedAt
-        ? `Firestore · ${data.publishedAt.replace('T', ' ').replace('Z', ' UTC')}`
+        ? `Firestore · ${formatDateTime(data.publishedAt)}`
         : 'Domyślny plik startowy';
       document.getElementById('k-loc').textContent = ds.locations.length;
-      document.getElementById('k-ann').textContent = (ds.announcements || []).length;
+
+      const allAnns = ds.announcements || [];
+      const expiredCount = allAnns.filter(isAnnouncementExpired).length;
+      const activeCount = allAnns.length - expiredCount;
+      document.getElementById('k-ann').textContent = activeCount;
+      document.getElementById('k-ann-sub').textContent =
+        expiredCount > 0 ? `widoczne w aplikacji (${expiredCount} wygasłe)` : 'widoczne w aplikacji';
+
+      document.getElementById('k-fcm').textContent = data.fcmConfigured ? 'Aktywne' : 'Brak';
+      document.getElementById('k-fcm-sub').textContent = data.fcmProject
+        ? `FCM · ${data.fcmProject}`
+        : data.fcmConfigured
+          ? 'FCM skonfigurowane'
+          : 'Push nie będzie wysyłany';
+
+      if (data.firebaseInitError) {
+        showAlert('init-warning', 'warn', `Ostrzeżenie inicjalizacji Firebase: ${data.firebaseInitError}`);
+      } else {
+        hideEl('init-warning');
+      }
+
       document.getElementById('live-source-url').textContent = ds.sourceUrl || '–';
 
-      renderAnnouncements(ds.announcements || []);
+      renderAnnouncements(allAnns);
       renderLocationSelector(ds);
       renderHistory(data.history || []);
     }
@@ -665,9 +725,10 @@
         urgent: ['Pilne', 'pill-danger'],
       };
       for (const ann of list) {
+        const expired = isAnnouncementExpired(ann);
         const [sevLabel, sevClass] = sevMap[ann.severity] || sevMap.info;
         const item = document.createElement('div');
-        item.className = 'ann-item';
+        item.className = expired ? 'ann-item expired' : 'ann-item';
 
         const left = document.createElement('div');
         const title = document.createElement('div');
@@ -681,6 +742,13 @@
         badge.className = `pill ${sevClass}`;
         badge.textContent = sevLabel;
         meta.appendChild(badge);
+        if (expired) {
+          const expBadge = document.createElement('span');
+          expBadge.className = 'pill';
+          expBadge.style.marginLeft = '6px';
+          expBadge.textContent = 'Wygasł';
+          meta.appendChild(expBadge);
+        }
         if (ann.expiresAt) {
           const exp = document.createElement('span');
           exp.className = 'helper';
@@ -694,7 +762,7 @@
         delBtn.className = 'btn btn-danger';
         delBtn.type = 'button';
         delBtn.textContent = 'Usuń';
-        delBtn.addEventListener('click', () => deleteAnnouncement(ann.id));
+        delBtn.addEventListener('click', () => deleteAnnouncement(ann.id, ann.title));
 
         item.append(left, delBtn);
         container.appendChild(item);
@@ -816,12 +884,13 @@
           h.year || '–',
           actionLabels[h.action] || h.action || 'Publikacja',
           h.totalDateChanges ?? 0,
-          (h.publishedAt || '–').replace('T', ' ').replace('Z', ''),
+          formatDateTime(h.publishedAt),
           h.publishedBy || '–',
         ];
         cells.forEach((val, idx) => {
           const td = document.createElement('td');
           if (idx === 0) td.style.fontWeight = '700';
+          if (idx === 4 && h.publishedAt) td.title = `${h.publishedAt} (UTC)`;
           td.textContent = String(val);
           tr.appendChild(td);
         });
@@ -843,7 +912,21 @@
         downloadJson(dashboardData.dataset, `schedule-${dashboardData.dataset.version}.json`);
       }
     });
-    document.getElementById('refresh-all-btn').addEventListener('click', () => loadDashboard());
+    document.getElementById('refresh-all-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('refresh-all-btn');
+      btn.disabled = true;
+      btn.textContent = 'Odświeżanie...';
+      hideEl('overview-status');
+      try {
+        await loadDashboard();
+        showAlert('overview-status', 'ok', 'Dane zostały odświeżone.');
+      } catch (err) {
+        showAlert('overview-status', 'err', `Nie udało się odświeżyć danych: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Odśwież dane';
+      }
+    });
     document.getElementById('fill-current-url').addEventListener('click', () => {
       if (dashboardData?.dataset?.sourceUrl) {
         document.getElementById('tpkom-url').value = dashboardData.dataset.sourceUrl;
@@ -871,6 +954,7 @@
           body: JSON.stringify({ url, versionOverride: versionOverride || undefined }),
         });
         lastConvertedDataset = data.dataset;
+        lastConvertedMeta = { warnings: data.warnings || [], diff: data.diff || null };
         renderPreview(data);
         showAlert(
           'convert-status',
@@ -880,6 +964,7 @@
       } catch (err) {
         hideEl('preview-card');
         lastConvertedDataset = null;
+        lastConvertedMeta = null;
         showAlert('convert-status', 'err', err.message);
       } finally {
         btn.disabled = false;
@@ -946,6 +1031,22 @@
 
     document.getElementById('publish-btn').addEventListener('click', async () => {
       if (!lastConvertedDataset) return;
+
+      const warnings = lastConvertedMeta?.warnings || [];
+      const totalChanges = lastConvertedMeta?.diff?.totalDateChanges;
+      const confirmNotes = [];
+      if (warnings.length > 0) {
+        confirmNotes.push(`Wykryto ostrzeżenia (${warnings.length}):\n- ${warnings.join('\n- ')}`);
+      }
+      if (totalChanges === 0) {
+        confirmNotes.push('Nie wykryto żadnych zmian w terminach względem aktualnej wersji.');
+      }
+      if (confirmNotes.length > 0) {
+        if (!window.confirm(`${confirmNotes.join('\n\n')}\n\nCzy na pewno opublikować wersję ${lastConvertedDataset.version}?`)) {
+          return;
+        }
+      }
+
       const btn = document.getElementById('publish-btn');
       btn.disabled = true;
       btn.textContent = 'Publikowanie...';
@@ -955,6 +1056,7 @@
       const annBody = document.getElementById('pub-ann-body').value.trim();
       const annSeverity = document.getElementById('pub-ann-severity').value;
       const annExpires = document.getElementById('pub-ann-expires').value.trim();
+      const hasAnnouncement = Boolean(annTitle && annBody);
 
       try {
         const data = await apiFetch('/api/publish', {
@@ -962,17 +1064,31 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             dataset: lastConvertedDataset,
-            announcement:
-              annTitle && annBody
-                ? { title: annTitle, body: annBody, severity: annSeverity, expiresAt: annExpires || undefined }
-                : undefined,
+            announcement: hasAnnouncement
+              ? { title: annTitle, body: annBody, severity: annSeverity, expiresAt: annExpires || undefined }
+              : undefined,
           }),
         });
-        showAlert(
-          'publish-status',
-          'ok',
-          `Opublikowano wersję ${data.version} (rok ${data.year})! Wszystkie aplikacje EkoTarnowo pobiorą ją automatycznie.`
-        );
+        if (hasAnnouncement) {
+          document.getElementById('pub-ann-title').value = '';
+          document.getElementById('pub-ann-body').value = '';
+          document.getElementById('pub-ann-severity').value = 'info';
+          document.getElementById('pub-ann-expires').value = '';
+        }
+        if (hasAnnouncement && !data.pushSent) {
+          showAlert(
+            'publish-status',
+            'warn',
+            `Opublikowano wersję ${data.version} (rok ${data.year}) i zapisano komunikat, ale push FCM nie został wysłany${data.pushError ? `: ${data.pushError}` : '.'}`
+          );
+        } else {
+          const pushInfo = hasAnnouncement ? ' Powiadomienie push FCM zostało wysłane.' : '';
+          showAlert(
+            'publish-status',
+            'ok',
+            `Opublikowano wersję ${data.version} (rok ${data.year})! Wszystkie aplikacje EkoTarnowo pobiorą ją automatycznie.${pushInfo}`
+          );
+        }
         await loadDashboard();
       } catch (err) {
         showAlert('publish-status', 'err', err.message);
@@ -1004,7 +1120,15 @@
         document.getElementById('new-ann-title').value = '';
         document.getElementById('new-ann-body').value = '';
         document.getElementById('new-ann-expires').value = '';
-        showAlert('ann-status', 'ok', `Opublikowano komunikat (nowa wersja OTA: ${data.version}).`);
+        if (data.pushSent) {
+          showAlert('ann-status', 'ok', `Opublikowano komunikat i wysłano push FCM (wersja harmonogramu: ${data.version}).`);
+        } else {
+          showAlert(
+            'ann-status',
+            'warn',
+            `Zapisano komunikat (wersja harmonogramu: ${data.version}), ale push FCM nie został wysłany${data.pushError ? `: ${data.pushError}` : '.'}`
+          );
+        }
         await loadDashboard();
       } catch (err) {
         showAlert('ann-status', 'err', err.message);
@@ -1013,11 +1137,15 @@
       }
     });
 
-    async function deleteAnnouncement(id) {
+    async function deleteAnnouncement(id, title) {
+      const label = title ? `„${title}”` : 'ten komunikat';
+      if (!window.confirm(`Czy na pewno usunąć komunikat ${label}?`)) {
+        return;
+      }
       hideEl('ann-status');
       try {
         const data = await apiFetch(`/api/announcements/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        showAlert('ann-status', 'ok', `Usunięto komunikat (nowa wersja OTA: ${data.version}).`);
+        showAlert('ann-status', 'ok', `Usunięto komunikat (wersja harmonogramu: ${data.version}).`);
         await loadDashboard();
       } catch (err) {
         showAlert('ann-status', 'err', err.message);
@@ -1092,6 +1220,7 @@
       await signOut(auth);
       dashboardData = null;
       lastConvertedDataset = null;
+      lastConvertedMeta = null;
       hideEl('preview-card');
     }
     document.getElementById('logout-btn').addEventListener('click', doLogout);
