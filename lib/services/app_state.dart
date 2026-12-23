@@ -133,9 +133,19 @@ class AppState extends ChangeNotifier {
       await _syncBackgroundServices();
     }
 
-    // Always fetch hosted JSON on startup so admin announcements appear immediately
+    // On fresh install, briefly await the live hosted schedule (up to 4s) so the
+    // app starts directly with the latest version instead of bundled fallback.
     if (autoCheckUpdates && _remoteScheduleUrl.isNotEmpty) {
-      checkForScheduleUpdates(silent: true);
+      if (!_isRemoteDataset) {
+        try {
+          await checkForScheduleUpdates(silent: true)
+              .timeout(const Duration(seconds: 4));
+        } catch (_) {
+          // Offline or slow network — continue with bundled fallback
+        }
+      } else {
+        checkForScheduleUpdates(silent: true);
+      }
     }
   }
 
@@ -240,6 +250,9 @@ class AppState extends ChangeNotifier {
       await NotificationService.instance.requestPermissions();
     }
     await _syncBackgroundServices();
+    if (autoCheckUpdates && !_isRemoteDataset && _remoteScheduleUrl.isNotEmpty) {
+      checkForScheduleUpdates(silent: true);
+    }
   }
 
   Future<void> setLocation(String locationId, {String? streetName}) async {

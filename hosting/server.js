@@ -421,7 +421,6 @@ const server = http.createServer(async (req, res) => {
 
       const active = await getActiveSchedule(true);
       const nextDataset = JSON.parse(JSON.stringify(active.obj));
-      nextDataset.version = bumpVersion(active.obj.version, active.obj.year);
       nextDataset.updatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
       nextDataset.announcements = [ann, ...(Array.isArray(nextDataset.announcements) ? nextDataset.announcements : [])];
 
@@ -435,7 +434,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Admin-only: delete announcement by ID (auto-bumps version)
+    // Admin-only: delete announcement by ID (keeps schedule version unchanged)
     if (urlPath.startsWith('/api/announcements/') && req.method === 'DELETE') {
       const authCheck = await verifyAdminRequest(req);
       if (!authCheck.ok) {
@@ -451,7 +450,6 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const nextDataset = JSON.parse(JSON.stringify(active.obj));
-      nextDataset.version = bumpVersion(active.obj.version, active.obj.year);
       nextDataset.updatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
       nextDataset.announcements = filtered;
 
