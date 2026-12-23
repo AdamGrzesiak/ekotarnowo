@@ -53,4 +53,7 @@ node_modules/
 firebase-applet-config.json
 hosting/firebase-applet-config.json
 
-
+# Android release signing secrets
+android/key.properties
+*.jks
+*.keystore

@@ -18,12 +18,14 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'a.grzsk@gmail.com').trim().toLo
 
 const SCHEDULE_PATH = path.join(__dirname, 'schedule.json');
 const INDEX_PATH = path.join(__dirname, 'index.html');
+const PRIVACY_PATH = path.join(__dirname, 'privacy.html');
 const LOGO_PATH = path.join(__dirname, 'logo.png');
 const FIREBASE_CONFIG_PATH = path.join(__dirname, 'firebase-applet-config.json');
 
 const bundledScheduleRaw = fs.readFileSync(SCHEDULE_PATH, 'utf8');
 const bundledScheduleObj = JSON.parse(bundledScheduleRaw);
 const indexHtml = fs.readFileSync(INDEX_PATH, 'utf8');
+const privacyHtml = fs.existsSync(PRIVACY_PATH) ? fs.readFileSync(PRIVACY_PATH, 'utf8') : null;
 const logoBuf = fs.existsSync(LOGO_PATH) ? fs.readFileSync(LOGO_PATH) : null;
 const firebaseWebConfig = fs.existsSync(FIREBASE_CONFIG_PATH)
   ? JSON.parse(fs.readFileSync(FIREBASE_CONFIG_PATH, 'utf8'))
@@ -464,6 +466,25 @@ const server = http.createServer(async (req, res) => {
         'Cache-Control': 'public, max-age=86400',
       });
       res.end(logoBuf);
+      return;
+    }
+
+    if (
+      (urlPath === '/privacy' ||
+        urlPath === '/privacy.html' ||
+        urlPath === '/polityka-prywatnosci') &&
+      privacyHtml &&
+      (req.method === 'GET' || req.method === 'HEAD')
+    ) {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      res.end(privacyHtml);
       return;
     }
 

@@ -1,0 +1,4 @@
+storePassword=TWOJE_HASLO_DO_KEYSTORE
+keyPassword=TWOJE_HASLO_DO_KLUCZA
+keyAlias=upload
+storeFile=../upload-keystore.jks

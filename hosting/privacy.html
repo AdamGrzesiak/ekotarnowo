@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polityka prywatności – EkoTarnowo</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 32px auto;
+      padding: 28px 32px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .top img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      color: #0f766e;
+    }
+    .meta {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+    h2 {
+      margin-top: 24px;
+      margin-bottom: 8px;
+      font-size: 1.12rem;
+      color: #0f172a;
+    }
+    p, li {
+      font-size: 0.97rem;
+      color: #334155;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    .highlight {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      color: #134e4a;
+      font-size: 0.95rem;
+    }
+    a {
+      color: #0f766e;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top">
+      <img src="/logo.png" alt="Logo EkoTarnowo" />
+      <div>
+        <h1>Polityka prywatności aplikacji EkoTarnowo</h1>
+        <p class="meta">Ostatnia aktualizacja: grudzień 2026</p>
+      </div>
+    </div>
+
+    <div class="highlight">
+      <strong>Najważniejsza informacja:</strong> Aplikacja <strong>EkoTarnowo</strong> nie wymaga zakładania konta, nie zbiera żadnych danych osobowych, nie śledzi lokalizacji GPS i nie wyświetla reklam.
+    </div>
+
+    <h2>1. Administrator i kontakt</h2>
+    <p>
+      Twórcą i administratorem aplikacji mobilnej <strong>EkoTarnowo</strong> (identyfikator pakietu: <code>pl.tarnowopodgorne.ekotarnowo</code>) jest Adam Grzesiak.
+      W sprawach dotyczących prywatności lub działania aplikacji można skontaktować się pod adresem e-mail:
+      <a href="mailto:a.grzsk@gmail.com">a.grzsk@gmail.com</a>.
+    </p>
+
+    <h2>2. Jakie dane przetwarzamy?</h2>
+    <p>Aplikacja mobilna <strong>nie gromadzi, nie przetwarza ani nie przesyła</strong> żadnych danych osobowych użytkowników, takich jak imię, nazwisko, adres e-mail, numer telefonu, lokalizacja GPS ani identyfikatory reklamowe.</p>
+    <ul>
+      <li><strong>Ustawienia użytkownika</strong> (wybrana miejscowość, preferencje przypomnień, motyw kolorystyczny, konfiguracja widżetu) zapisywane są wyłącznie lokalnie w pamięci urządzenia użytkownika i nigdy nie są wysyłane na serwer.</li>
+      <li><strong>Aktualizacje harmonogramu i komunikatów:</strong> aplikacja okresowo pobiera publiczny plik z harmonogramem odbioru odpadów i komunikatami (<code>schedule.json</code>) przez szyfrowane połączenie HTTPS. Żądanie nie zawiera żadnych danych identyfikujących użytkownika.</li>
+    </ul>
+
+    <h2>3. Uprawnienia systemu Android</h2>
+    <ul>
+      <li><strong>Dostęp do internetu (<code>INTERNET</code>):</strong> wyłącznie w celu pobrania aktualnego harmonogramu odbioru odpadów oraz komunikatów.</li>
+      <li><strong>Powiadomienia (<code>POST_NOTIFICATIONS</code>):</strong> opcjonalne, służą do wyświetlania lokalnych przypomnień o terminach odbioru odpadów oraz ważnych komunikatów.</li>
+      <li><strong>Uruchamianie po restarcie urządzenia (<code>RECEIVE_BOOT_COMPLETED</code>):</strong> służy do automatycznego przywrócenia zaplanowanych lokalnych przypomnień po ponownym uruchomieniu telefonu.</li>
+    </ul>
+
+    <h2>4. Udostępnianie danych podmiotom trzecim i reklamy</h2>
+    <p>
+      Aplikacja nie udostępnia danych użytkowników żadnym podmiotom trzecim, nie zawiera reklam ani zewnętrznych narzędzi analitycznych i śledzących.
+    </p>
+
+    <h2>5. Usuwanie danych</h2>
+    <p>
+      Ponieważ wszystkie ustawienia przechowywane są wyłącznie na urządzeniu użytkownika, odinstalowanie aplikacji lub wyczyszczenie jej danych w ustawieniach telefonu powoduje całkowite i natychmiastowe usunięcie wszystkich zapisanych ustawień.
+    </p>
+
+    <h2>6. Zmiany polityki prywatności</h2>
+    <p>
+      W przypadku rozbudowy aplikacji o nowe funkcje niniejsza polityka prywatności może zostać zaktualizowana, a jej aktualna wersja będzie zawsze dostępna pod adresem <code>https://ekotarnowo.cloud.run/privacy</code>.
+    </p>
+  </main>
+</body>
+</html>
