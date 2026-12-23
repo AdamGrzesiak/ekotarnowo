@@ -21,7 +21,7 @@ class NotificationService {
   static const String channelDesc =
       'Powiadomienia o zbliżających się terminach odbioru odpadów w Gminie Tarnowo Podgórne.';
 
-  static const String announcementChannelId = 'ekotarnowo_announcements';
+  static const String announcementChannelId = 'ekotarnowo_announcements_v2';
   static const String announcementChannelName = 'Komunikaty TP-KOM';
   static const String announcementChannelDesc =
       'Ważne komunikaty i ogłoszenia publikowane przez TP-KOM dla mieszkańców.';
@@ -53,6 +53,28 @@ class NotificationService {
         macOS: darwinSettings,
       );
       await _plugin.initialize(settings: initSettings);
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (androidImpl != null) {
+        await androidImpl.createNotificationChannel(
+          const AndroidNotificationChannel(
+            channelId,
+            channelName,
+            description: channelDesc,
+            importance: Importance.high,
+          ),
+        );
+        await androidImpl.createNotificationChannel(
+          const AndroidNotificationChannel(
+            announcementChannelId,
+            announcementChannelName,
+            description: announcementChannelDesc,
+            importance: Importance.max,
+            playSound: true,
+            enableVibration: true,
+          ),
+        );
+      }
       _initialized = true;
     } catch (_) {
       _initialized = false;
@@ -300,7 +322,14 @@ class NotificationService {
     }
 
     try {
-      await _plugin.cancelAll();
+      // Cancel only scheduled reminders (IDs < 80000) so active TP-KOM
+      // announcement notifications (IDs 80000+) stay visible in the tray.
+      final pending = await _plugin.pendingNotificationRequests();
+      for (final req in pending) {
+        if (req.id < 80000) {
+          await _plugin.cancel(id: req.id);
+        }
+      }
       if (!config.enabled && !config.customMonthlyEnabled) return planned;
 
       const details = NotificationDetails(
@@ -392,8 +421,9 @@ class NotificationService {
     await initialize();
     if (kIsWeb || !_initialized) return;
     try {
-      final isWarning = announcement.severity == 'warning';
-      final prefix = isWarning ? 'Pilny komunikat TP-KOM' : 'Komunikat TP-KOM';
+      final isUrgent = announcement.severity == 'warning' ||
+          announcement.severity == 'urgent';
+      final prefix = isUrgent ? 'Pilny komunikat TP-KOM' : 'Komunikat TP-KOM';
       final title = announcement.title.trim().isNotEmpty
           ? '$prefix: ${announcement.title.trim()}'
           : prefix;
@@ -409,8 +439,12 @@ class NotificationService {
             announcementChannelId,
             announcementChannelName,
             channelDescription: announcementChannelDesc,
-            importance: Importance.high,
-            priority: Priority.high,
+            importance: Importance.max,
+            priority: Priority.max,
+            playSound: true,
+            enableVibration: true,
+            visibility: NotificationVisibility.public,
+            ticker: title,
             icon: 'ic_stat_ekotarnowo',
             styleInformation: BigTextStyleInformation(body),
           ),

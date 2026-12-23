@@ -156,7 +156,7 @@ class AppState extends ChangeNotifier {
       return;
     }
     final last = _lastCheckedAt;
-    if (last != null && DateTime.now().difference(last).inSeconds < 30) {
+    if (last != null && DateTime.now().difference(last).inSeconds < 5) {
       return;
     }
     await checkForScheduleUpdates(silent: true);
@@ -196,10 +196,10 @@ class AppState extends ChangeNotifier {
         _rebuildSchedule();
         if (_onboardingCompleted) {
           await _syncBackgroundServices();
-        }
-        for (final announcement in result.newAnnouncements) {
-          await NotificationService.instance
-              .showAnnouncementNotification(announcement);
+          for (final announcement in result.newAnnouncements) {
+            await NotificationService.instance
+                .showAnnouncementNotification(announcement);
+          }
         }
       }
       return result;
