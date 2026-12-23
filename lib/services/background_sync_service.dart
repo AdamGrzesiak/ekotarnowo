@@ -22,6 +22,7 @@ void ekoTarnowoCallbackDispatcher() {
       await NotificationService.instance.initialize();
 
       final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
       final onboardingDone = prefs.getBool('ekotarnowo_onboarding_done') ?? false;
       if (!onboardingDone) return true;
 
@@ -63,13 +64,18 @@ void ekoTarnowoCallbackDispatcher() {
           await NotificationService.instance
               .showAnnouncementNotification(announcement);
         }
-      } else if (syncRes.status == ScheduleSyncStatus.updated &&
-          !syncRes.wasInitialRemoteSync &&
-          notifConfig.enabled) {
-        await NotificationService.instance.showScheduleUpdatedNotification(
-          version: dataset.version,
-          year: dataset.year,
-        );
+      } else if (syncRes.status == ScheduleSyncStatus.updated) {
+        final lastNotified =
+            await ScheduleSyncService.instance.getLastNotifiedVersion();
+        if (syncRes.wasInitialRemoteSync) {
+          await ScheduleSyncService.instance.markVersionNotified(dataset.version);
+        } else if (notifConfig.enabled && lastNotified != dataset.version) {
+          await ScheduleSyncService.instance.markVersionNotified(dataset.version);
+          await NotificationService.instance.showScheduleUpdatedNotification(
+            version: dataset.version,
+            year: dataset.year,
+          );
+        }
       }
       return true;
     } catch (_) {

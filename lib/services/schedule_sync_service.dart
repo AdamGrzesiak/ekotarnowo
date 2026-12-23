@@ -45,6 +45,8 @@ class ScheduleSyncService {
   static const _kLastCheckedIso = 'ekotarnowo_schedule_last_checked';
   static const _kIsRemoteSource = 'ekotarnowo_schedule_is_remote';
   static const _kSeenAnnouncementIds = 'ekotarnowo_seen_announcement_ids';
+  static const _kLastNotifiedScheduleVersion =
+      'ekotarnowo_last_notified_schedule_version';
 
   Future<String> getConfiguredUrl() async {
     final prefs = await SharedPreferences.getInstance();
@@ -74,10 +76,22 @@ class ScheduleSyncService {
     return prefs.getBool(_kIsRemoteSource) ?? false;
   }
 
+  Future<String?> getLastNotifiedVersion() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_kLastNotifiedScheduleVersion);
+  }
+
+  Future<void> markVersionNotified(String version) async {
+    if (version.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kLastNotifiedScheduleVersion, version);
+  }
+
   /// Loads the newest available dataset between the bundled data and cached OTA JSON.
   Future<ScheduleDataset> loadActiveDataset() async {
     final bundled = TpKom2026Data.bundledDataset;
     final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
     final cachedRaw = prefs.getString(_kCachedScheduleJson);
     if (cachedRaw == null || cachedRaw.isEmpty) {
       return bundled;

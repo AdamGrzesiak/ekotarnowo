@@ -141,49 +141,67 @@ let activeSource = 'bundled';
 let activePublishedBy = null;
 let activePublishedAt = null;
 let lastFirestoreRefreshMs = 0;
+let inFlightFirestoreRefresh = null;
 const CACHE_TTL_MS = 60 * 1000;
+const ERROR_RETRY_BACKOFF_MS = 5 * 1000;
+
+async function _refreshScheduleFromFirestore() {
+  try {
+    const ref = db.collection('schedules').doc('current');
+    const snap = await ref.get();
+    if (snap.exists) {
+      const data = snap.data();
+      if (data && typeof data.payloadJson === 'string') {
+        const parsed = JSON.parse(data.payloadJson);
+        if (validateDataset(parsed).length === 0) {
+          activeScheduleRaw = data.payloadJson;
+          activeScheduleObj = parsed;
+          activeSource = 'firestore';
+          activePublishedBy = data.publishedBy || null;
+          activePublishedAt = data.publishedAt || null;
+        }
+      }
+    } else {
+      // Auto-seed Firestore with the initial schedule.json so hosted JSON is always live in Firestore
+      const publishedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+      await ref.set({
+        schemaVersion: bundledScheduleObj.schemaVersion,
+        version: bundledScheduleObj.version,
+        year: bundledScheduleObj.year,
+        updatedAt: bundledScheduleObj.updatedAt,
+        sourceUrl: bundledScheduleObj.sourceUrl,
+        publishedBy: 'system (inicjalizacja)',
+        publishedAt,
+        payloadJson: bundledScheduleRaw,
+      });
+      activeScheduleRaw = bundledScheduleRaw;
+      activeScheduleObj = bundledScheduleObj;
+      activeSource = 'firestore';
+      activePublishedBy = 'system (inicjalizacja)';
+      activePublishedAt = publishedAt;
+    }
+    lastFirestoreRefreshMs = Date.now();
+  } catch (err) {
+    console.warn('Firestore refresh fallback to cached schedule:', err.message);
+    lastFirestoreRefreshMs = Date.now() - CACHE_TTL_MS + ERROR_RETRY_BACKOFF_MS;
+  }
+}
 
 async function getActiveSchedule(forceRefresh = false) {
   const now = Date.now();
-  if (db && (forceRefresh || now - lastFirestoreRefreshMs > CACHE_TTL_MS)) {
-    lastFirestoreRefreshMs = now;
-    try {
-      const ref = db.collection('schedules').doc('current');
-      const snap = await ref.get();
-      if (snap.exists) {
-        const data = snap.data();
-        if (data && typeof data.payloadJson === 'string') {
-          const parsed = JSON.parse(data.payloadJson);
-          if (validateDataset(parsed).length === 0) {
-            activeScheduleRaw = data.payloadJson;
-            activeScheduleObj = parsed;
-            activeSource = 'firestore';
-            activePublishedBy = data.publishedBy || null;
-            activePublishedAt = data.publishedAt || null;
-          }
-        }
-      } else {
-        // Auto-seed Firestore with the initial schedule.json so hosted JSON is always live in Firestore
-        const publishedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
-        await ref.set({
-          schemaVersion: bundledScheduleObj.schemaVersion,
-          version: bundledScheduleObj.version,
-          year: bundledScheduleObj.year,
-          updatedAt: bundledScheduleObj.updatedAt,
-          sourceUrl: bundledScheduleObj.sourceUrl,
-          publishedBy: 'system (inicjalizacja)',
-          publishedAt,
-          payloadJson: bundledScheduleRaw,
-        });
-        activeScheduleRaw = bundledScheduleRaw;
-        activeScheduleObj = bundledScheduleObj;
-        activeSource = 'firestore';
-        activePublishedBy = 'system (inicjalizacja)';
-        activePublishedAt = publishedAt;
-      }
-    } catch (err) {
-      console.warn('Firestore refresh fallback to cached schedule:', err.message);
+  const needsRefresh =
+    db &&
+    (forceRefresh ||
+      activeSource !== 'firestore' ||
+      now - lastFirestoreRefreshMs > CACHE_TTL_MS);
+
+  if (needsRefresh) {
+    if (!inFlightFirestoreRefresh) {
+      inFlightFirestoreRefresh = _refreshScheduleFromFirestore().finally(() => {
+        inFlightFirestoreRefresh = null;
+      });
     }
+    await inFlightFirestoreRefresh;
   }
   return {
     raw: activeScheduleRaw,
