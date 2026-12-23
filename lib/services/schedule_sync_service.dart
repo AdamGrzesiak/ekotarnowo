@@ -100,6 +100,17 @@ class ScheduleSyncService {
     await prefs.setBool(_kIsRemoteSource, false);
   }
 
+  Future<void> markAnnouncementSeen(String id) async {
+    if (id.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    final seen = (prefs.getStringList(_kSeenAnnouncementIds) ?? const []).toSet();
+    if (seen.add(id)) {
+      final list = seen.toList();
+      final trimmed = list.length > 100 ? list.sublist(list.length - 100) : list;
+      await prefs.setStringList(_kSeenAnnouncementIds, trimmed);
+    }
+  }
+
   Future<List<ScheduleAnnouncement>> _detectAndRecordNewAnnouncements({
     required SharedPreferences prefs,
     required ScheduleDataset previous,

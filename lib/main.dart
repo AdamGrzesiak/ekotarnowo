@@ -4,6 +4,7 @@ import 'screens/onboarding_screen.dart';
 import 'services/app_state.dart';
 import 'services/background_sync_service.dart';
 import 'services/notification_service.dart';
+import 'services/push_messaging_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_logo.dart';
 
@@ -13,6 +14,11 @@ Future<void> main() async {
   await BackgroundSyncService.instance.initializeAndRegister();
   final appState = AppState();
   await appState.load();
+  await PushMessagingService.instance.initialize(
+    onAnnouncementReceived: () async {
+      await appState.checkForScheduleUpdates(silent: true);
+    },
+  );
   runApp(EkoTarnowoApp(appState: appState));
 }
 

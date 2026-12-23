@@ -4,6 +4,7 @@ const path = require('node:path');
 const { initializeApp, getApps, getApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore } = require('firebase-admin/firestore');
+const { getMessaging } = require('firebase-admin/messaging');
 const {
   fetchTpkomHtml,
   convertTpkomHtmlToSchedule,
@@ -15,6 +16,7 @@ const {
 const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'a.grzsk@gmail.com').trim().toLowerCase();
+const FCM_ANNOUNCEMENTS_TOPIC = 'tpkom_announcements';
 
 const SCHEDULE_PATH = path.join(__dirname, 'schedule.json');
 const INDEX_PATH = path.join(__dirname, 'index.html');
@@ -31,9 +33,10 @@ const firebaseWebConfig = fs.existsSync(FIREBASE_CONFIG_PATH)
   ? JSON.parse(fs.readFileSync(FIREBASE_CONFIG_PATH, 'utf8'))
   : null;
 
-// Initialize Firebase Admin SDK (Auth uses public certs + projectId; Firestore uses Cloud Run ADC)
+// Initialize Firebase Admin SDK (Auth uses public certs + projectId; Firestore & FCM use Cloud Run ADC)
 let db = null;
 let authAdmin = null;
+let messagingAdmin = null;
 let firebaseInitError = null;
 const hasAdcOrCloudRun = Boolean(
   process.env.K_SERVICE ||
@@ -49,10 +52,57 @@ try {
   if (hasAdcOrCloudRun) {
     const databaseId = firebaseWebConfig?.firestoreDatabaseId || 'ekotarnowo-db';
     db = getFirestore(app, databaseId);
+    messagingAdmin = getMessaging(app);
   }
 } catch (err) {
   firebaseInitError = err.message;
   console.warn('Firebase Admin initialization warning:', err.message);
+}
+
+async function sendAnnouncementPush(ann) {
+  if (!messagingAdmin || !ann) {
+    return { sent: false, error: 'FCM nie jest skonfigurowane.' };
+  }
+  try {
+    const isUrgent = ann.severity === 'warning' || ann.severity === 'urgent';
+    const prefix = isUrgent ? 'Pilny komunikat TP-KOM' : 'Komunikat TP-KOM';
+    const notifTitle = ann.title ? `${prefix}: ${ann.title}` : prefix;
+    const messageId = await messagingAdmin.send({
+      topic: FCM_ANNOUNCEMENTS_TOPIC,
+      notification: {
+        title: notifTitle,
+        body: ann.body,
+      },
+      data: {
+        type: 'announcement',
+        announcementId: String(ann.id || ''),
+        title: String(ann.title || ''),
+        body: String(ann.body || ''),
+        severity: String(ann.severity || 'info'),
+      },
+      android: {
+        priority: 'high',
+        notification: {
+          channelId: 'ekotarnowo_announcements_v2',
+          icon: 'ic_stat_ekotarnowo',
+          sound: 'default',
+          priority: 'max',
+          visibility: 'public',
+        },
+      },
+      apns: {
+        payload: {
+          aps: {
+            sound: 'default',
+          },
+        },
+      },
+    });
+    return { sent: true, messageId };
+  } catch (err) {
+    console.warn('FCM push send warning:', err.message);
+    return { sent: false, error: err.message };
+  }
 }
 
 // Active schedule state (Firestore-backed with bundled fallback + 60s cache TTL)
@@ -363,6 +413,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
+      let publishedAnn = null;
       if (body.announcement && body.announcement.title && body.announcement.body) {
         const ann = {
           id: `ann-${Date.now()}`,
@@ -375,6 +426,7 @@ const server = http.createServer(async (req, res) => {
         if (body.announcement.expiresAt && /^\d{4}-\d{2}-\d{2}/.test(body.announcement.expiresAt)) {
           ann.expiresAt = String(body.announcement.expiresAt).trim();
         }
+        publishedAnn = ann;
         dataset.announcements = [ann, ...(Array.isArray(dataset.announcements) ? dataset.announcements : [])];
       } else if (body.clearAnnouncements) {
         dataset.announcements = [];
@@ -389,6 +441,8 @@ const server = http.createServer(async (req, res) => {
         diff.totalDateChanges
       );
 
+      const pushResult = publishedAnn ? await sendAnnouncementPush(publishedAnn) : { sent: false };
+
       sendJson(res, 200, {
         ok: true,
         version: dataset.version,
@@ -397,11 +451,12 @@ const server = http.createServer(async (req, res) => {
         publishedAt,
         publishedBy: authCheck.user.email,
         scheduleUrl: '/schedule.json',
+        pushSent: pushResult.sent,
       });
       return;
     }
 
-    // Admin-only: add announcement directly (auto-bumps version so apps pull it)
+    // Admin-only: add announcement directly and broadcast instant FCM push
     if (urlPath === '/api/announcements' && req.method === 'POST') {
       const authCheck = await verifyAdminRequest(req);
       if (!authCheck.ok) {
@@ -427,11 +482,15 @@ const server = http.createServer(async (req, res) => {
       nextDataset.announcements = [ann, ...(Array.isArray(nextDataset.announcements) ? nextDataset.announcements : [])];
 
       const { publishedAt } = await persistSchedule(nextDataset, authCheck.user.email, 'announcement_added', 0);
+      const pushResult = await sendAnnouncementPush(ann);
+
       sendJson(res, 200, {
         ok: true,
         announcement: ann,
         version: nextDataset.version,
         publishedAt,
+        pushSent: pushResult.sent,
+        pushError: pushResult.sent ? null : pushResult.error,
       });
       return;
     }
