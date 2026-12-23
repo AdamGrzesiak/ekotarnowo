@@ -190,7 +190,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             icon: Icons.notifications_active_outlined,
             title: 'Przypomnienia o odbiorach',
             subtitle:
-                'Ustaw z jakim wyprzedzeniem i o której godzinie chcesz dostawać powiadomienia przed wystawieniem pojemników do 7:00.',
+                'Ustaw z jakim wyprzedzeniem i o której godzinie chcesz dostawać powiadomienia.',
           ),
           const SizedBox(height: 12),
           _FeatureHighlightRow(

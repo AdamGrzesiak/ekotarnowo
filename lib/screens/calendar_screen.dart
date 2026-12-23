@@ -530,7 +530,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       .map(
                         (i) => FractionBadge(
                           fraction: i.fraction,
-                          compact: true,
+                          compact: false,
                           extraNote: i.note,
                         ),
                       )
@@ -649,7 +649,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     .map(
                                       (i) => FractionBadge(
                                         fraction: i.fraction,
-                                        compact: true,
+                                        compact: false,
                                       ),
                                     )
                                     .toList(),
