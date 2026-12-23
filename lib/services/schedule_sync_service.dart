@@ -18,6 +18,7 @@ class ScheduleSyncResult {
     this.message,
     this.checkedAt,
     this.newAnnouncements = const [],
+    this.wasInitialRemoteSync = false,
   });
 
   final ScheduleSyncStatus status;
@@ -25,6 +26,7 @@ class ScheduleSyncResult {
   final String? message;
   final DateTime? checkedAt;
   final List<ScheduleAnnouncement> newAnnouncements;
+  final bool wasInitialRemoteSync;
 }
 
 /// Manages over-the-air (OTA) schedule updates from a hosted `schedule.json` URL,
@@ -215,6 +217,7 @@ class ScheduleSyncService {
           dataset: remote,
           checkedAt: now,
           newAnnouncements: newAnnouncements,
+          wasInitialRemoteSync: !wasRemote,
           message: 'Zaktualizowano harmonogram do wersji ${remote.version} (rok ${remote.year}).',
         );
       }

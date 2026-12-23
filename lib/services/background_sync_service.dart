@@ -57,13 +57,14 @@ void ekoTarnowoCallbackDispatcher() {
         config: widgetConfig,
       );
 
-      // 4. Notify user immediately about new TP-KOM announcements or schedule update
+      // 4. Notify user immediately about new TP-KOM announcements or real schedule update
       if (syncRes.newAnnouncements.isNotEmpty) {
         for (final announcement in syncRes.newAnnouncements) {
           await NotificationService.instance
               .showAnnouncementNotification(announcement);
         }
       } else if (syncRes.status == ScheduleSyncStatus.updated &&
+          !syncRes.wasInitialRemoteSync &&
           notifConfig.enabled) {
         await NotificationService.instance.showScheduleUpdatedNotification(
           version: dataset.version,

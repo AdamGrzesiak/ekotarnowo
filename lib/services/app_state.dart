@@ -139,7 +139,7 @@ class AppState extends ChangeNotifier {
       if (!_isRemoteDataset) {
         try {
           await checkForScheduleUpdates(silent: true)
-              .timeout(const Duration(seconds: 4));
+              .timeout(const Duration(seconds: 8));
         } catch (_) {
           // Offline or slow network — continue with bundled fallback
         }
