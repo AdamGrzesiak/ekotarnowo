@@ -71,6 +71,8 @@ class AppState extends ChangeNotifier {
   List<ScheduleAnnouncement> get activeAnnouncements =>
       _dataset.activeAnnouncements(now);
 
+  bool get isDatasetOutdated => _dataset.year < now.year;
+
   String get displayAddress {
     if (_streetName != null && _streetName!.isNotEmpty) {
       return 'Tarnowo Podgórne – ul. $_streetName';
@@ -125,6 +127,17 @@ class AppState extends ChangeNotifier {
     _remoteScheduleUrl = await ScheduleSyncService.instance.getConfiguredUrl();
     _lastCheckedAt = await ScheduleSyncService.instance.getLastCheckedAt();
 
+    // On fresh install (not yet on hosted JSON), fetch the latest schedule while
+    // the animated splash screen is visible (up to 8s for Cloud Run cold start).
+    if (autoCheckUpdates && _remoteScheduleUrl.isNotEmpty && !_isRemoteDataset) {
+      try {
+        await checkForScheduleUpdates(silent: true)
+            .timeout(const Duration(seconds: 8));
+      } catch (_) {
+        // Offline or slow network — continue with bundled fallback
+      }
+    }
+
     _rebuildSchedule();
     _loaded = true;
     notifyListeners();
@@ -133,19 +146,9 @@ class AppState extends ChangeNotifier {
       await _syncBackgroundServices();
     }
 
-    // On fresh install, briefly await the live hosted schedule (up to 4s) so the
-    // app starts directly with the latest version instead of bundled fallback.
-    if (autoCheckUpdates && _remoteScheduleUrl.isNotEmpty) {
-      if (!_isRemoteDataset) {
-        try {
-          await checkForScheduleUpdates(silent: true)
-              .timeout(const Duration(seconds: 8));
-        } catch (_) {
-          // Offline or slow network — continue with bundled fallback
-        }
-      } else {
-        checkForScheduleUpdates(silent: true);
-      }
+    // On subsequent launches, refresh silently in the background immediately
+    if (autoCheckUpdates && _remoteScheduleUrl.isNotEmpty && _isRemoteDataset) {
+      checkForScheduleUpdates(silent: true);
     }
   }
 

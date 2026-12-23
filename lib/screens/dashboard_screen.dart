@@ -127,6 +127,59 @@ class DashboardScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (appState.isDatasetOutdated) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFACC15).withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: const Color(0xFFCA8A04).withValues(alpha: 0.5),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.cloud_download_outlined,
+                              color: Color(0xFFCA8A04),
+                              size: 22,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Dostępny harmonogram na ${appState.now.year} r.',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                      color: Color(0xFF92400E),
+                                    ),
+                                  ),
+                                  Text(
+                                    'Masz zapisaną starszą wersję (${appState.dataset.year}). Połącz się z internetem, aby pobrać aktualne terminy.',
+                                    style: const TextStyle(fontSize: 11.5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton.tonal(
+                              onPressed: appState.checkingUpdates
+                                  ? null
+                                  : () => appState.checkForScheduleUpdates(
+                                        forceApply: true,
+                                      ),
+                              child: Text(
+                                appState.checkingUpdates ? '...' : 'Pobierz',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     if (appState.activeAnnouncements.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       ...appState.activeAnnouncements.map((ann) {
