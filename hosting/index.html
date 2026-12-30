@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>EkoTarnowo · Panel Administratora</title>
   <style>
     :root {
@@ -362,6 +362,120 @@
     .chip-t { background: #cffafe; color: #155e75; }
     .chip-g { background: #fce7f3; color: #9d174d; }
     .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; align-items: center; font-size: 12.5px; color: var(--muted); }
+    input[type="file"] { max-width: 100%; width: 100%; }
+
+    /* Mobile optimization */
+    .nav-inner { -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .nav-inner::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 640px) {
+      .gate-card { padding: 26px 20px; border-radius: 20px; }
+      .topbar-inner { padding: 10px 14px; gap: 8px; }
+      .brand img { width: 34px; height: 34px; border-radius: 9px; }
+      .brand-title { font-size: 15px; }
+      .brand-sub { font-size: 11.5px; }
+      .topbar-right { width: 100%; justify-content: space-between; gap: 6px; }
+      #top-email {
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .nav-inner { padding: 6px 10px; gap: 6px; }
+      .tab-btn {
+        padding: 9px 13px;
+        min-height: 40px;
+        font-size: 13.5px;
+        border-bottom: 0;
+        border-radius: 99px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+      }
+      .tab-btn.active {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #fff;
+      }
+
+      .main { padding: 14px 12px 48px; }
+      .card { padding: 16px 14px; border-radius: 15px; margin-bottom: 14px; }
+      .card h2 { font-size: 16.5px; }
+      .card-sub { font-size: 13px; margin-bottom: 12px; }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      #tab-overview .kpi-grid .kpi:last-child { grid-column: 1 / -1; }
+      .kpi { padding: 12px 13px; border-radius: 13px; }
+      .kpi .k { font-size: 10.5px; }
+      .kpi .v { font-size: 17px; }
+      .kpi .s { font-size: 11.5px; }
+
+      .quick-grid { grid-template-columns: 1fr; gap: 10px; }
+      .quick-tile { padding: 14px 15px; }
+
+      input[type="url"], input[type="text"], input[type="search"], input[type="date"], textarea, select {
+        font-size: 16px;
+        padding: 11px 12px;
+      }
+      .btn { min-height: 44px; padding: 10px 15px; font-size: 14.5px; }
+      .btn-sm { min-height: 36px; padding: 7px 11px; font-size: 12.5px; }
+      .actions { flex-direction: column; align-items: stretch; gap: 8px; }
+      .actions .btn, .actions a.btn { width: 100%; }
+
+      .scope-toggle { flex-direction: column; gap: 8px; }
+      .scope-opt { min-width: 0; width: 100%; padding: 12px; }
+      .region-picker { padding: 12px; }
+      .region-grid { grid-template-columns: 1fr; max-height: 260px; }
+      .region-item { padding: 10px 12px; font-size: 14px; }
+
+      .url-box { flex-direction: column; align-items: stretch; gap: 8px; }
+      .url-box .btn { width: 100%; }
+
+      .ann-item { flex-direction: column; gap: 10px; padding: 13px; }
+      .ann-item .btn-danger { align-self: flex-end; min-height: 38px; padding: 7px 14px; }
+
+      .schedule-table th, .schedule-table td { padding: 8px 6px; font-size: 12.5px; }
+      .schedule-table th:first-child, .schedule-table td:first-child { width: 78px; }
+      .chip { padding: 3px 7px; font-size: 12px; margin: 2px 3px 2px 0; }
+
+      /* Mobile card view for History table */
+      .history-table thead { display: none; }
+      .history-table, .history-table tbody, .history-table tr, .history-table td { display: block; width: 100%; }
+      .history-table tr {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+      .history-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        padding: 4px 0;
+        border-bottom: 0;
+        font-size: 13px;
+        text-align: right;
+      }
+      .history-table td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        font-size: 12px;
+        color: var(--muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .history-table td[colspan] {
+        display: block;
+        text-align: left;
+      }
+      .history-table td[colspan]::before { content: none; }
+    }
   </style>
 </head>
 <body>
@@ -700,7 +814,7 @@
           </div>
 
           <div class="table-wrap">
-            <table>
+            <table class="schedule-table">
               <thead>
                 <tr>
                   <th>Miesiąc</th>
@@ -725,7 +839,7 @@
           <h2>Historia ostatnich zmian</h2>
           <p class="card-sub">Lista ostatnich 20 publikacji harmonogramu oraz komunikatów.</p>
           <div class="table-wrap">
-            <table>
+            <table class="history-table">
               <thead>
                 <tr>
                   <th>Wersja</th>
@@ -1266,6 +1380,7 @@
         announcement_added: 'Wysłano komunikat',
         announcement_removed: 'Usunięto komunikat',
       };
+      const colLabels = ['Wersja', 'Rok', 'Co zrobiono', 'Zmiany terminów', 'Data', 'Administrator'];
       for (const h of items) {
         const tr = document.createElement('tr');
         const cells = [
@@ -1278,6 +1393,7 @@
         ];
         cells.forEach((val, idx) => {
           const td = document.createElement('td');
+          td.dataset.label = colLabels[idx];
           if (idx === 0) td.style.fontWeight = '700';
           if (idx === 4 && h.publishedAt) td.title = `${h.publishedAt} (UTC)`;
           td.textContent = String(val);
