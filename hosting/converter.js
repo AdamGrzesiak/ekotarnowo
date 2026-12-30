@@ -118,8 +118,16 @@ async function fetchTpkomDocument(rawUrl) {
     }
     return { kind: 'html', buffer: buf, html, finalUrl, bytes: buf.length };
   } catch (err) {
-    if (err.name === 'AbortError') {
-      throw new Error('Przekroczono czas oczekiwania na pobranie pliku z tp-kom.pl.');
+    const causeCode = err?.cause?.code || err?.code || '';
+    if (err.name === 'AbortError' || causeCode === 'UND_ERR_CONNECT_TIMEOUT' || causeCode === 'ETIMEDOUT') {
+      throw new Error(
+        'Serwer tp-kom.pl nie odpowiedział z Cloud Run (timeout połączenia — prawdopodobna blokada adresów zagranicznych/chmurowych). Pobierz plik PDF lub HTML w przeglądarce i wgraj go poniżej z dysku.'
+      );
+    }
+    if (err.message === 'fetch failed') {
+      throw new Error(
+        `Nie udało się połączyć z tp-kom.pl (${causeCode || err?.cause?.message || 'błąd sieci'}). Pobierz plik PDF lub HTML w przeglądarce i wgraj go poniżej z dysku.`
+      );
     }
     throw err;
   } finally {

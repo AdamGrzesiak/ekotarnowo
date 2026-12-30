@@ -375,11 +375,20 @@
       <section id="tab-converter" class="hidden">
         <div class="card">
           <h2>Konwerter PDF / HTML TP-KOM → schedule.json</h2>
-          <p class="card-sub">Wklej link do pliku <strong>PDF</strong> lub strony <strong>HTML</strong> harmonogramu ze strony <strong>tp-kom.pl</strong>. Serwer pobierze dokument, odczyta tabele oraz podświetlenia BIO (żółte) i choinek (niebieskie), sprawdzi daty i przygotuje podgląd.</p>
+          <p class="card-sub">Wgraj pobrany plik <strong>PDF</strong> lub <strong>HTML</strong> z dysku (zalecane, bo serwer <strong>tp-kom.pl</strong> potrafi blokować pobieranie z serwerów w chmurze) albo wklej link ze strony <strong>tp-kom.pl</strong>. Serwer odczyta tabele oraz podświetlenia BIO (żółte) i choinek (niebieskie), sprawdzi daty i przygotuje podgląd.</p>
+
+          <div style="margin-bottom: 14px; padding: 14px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background: var(--surface-2);">
+            <label for="tpkom-file" style="margin-top: 0;">Wgraj plik PDF lub HTML z dysku (zalecane)</label>
+            <input id="tpkom-file" type="file" accept=".pdf,.html,.htm,application/pdf,text/html" style="font-size: 13.5px;" />
+            <div class="helper" id="tpkom-file-info">
+              Wybierz plik <code>.pdf</code> lub <code>.html</code> pobrany ze strony <code>tp-kom.pl</code>.
+              <button class="link-btn hidden" id="clear-file-btn" type="button">Wyczyść wybrany plik</button>
+            </div>
+          </div>
 
           <div class="row-2">
             <div>
-              <label for="tpkom-url">Link do PDF lub HTML harmonogramu TP-KOM</label>
+              <label for="tpkom-url">Link do PDF lub HTML harmonogramu TP-KOM (opcjonalnie przy wgraniu pliku)</label>
               <input
                 id="tpkom-url"
                 type="url"
@@ -934,33 +943,68 @@
     });
 
     // Converter
+    const fileInputEl = document.getElementById('tpkom-file');
+    const clearFileBtn = document.getElementById('clear-file-btn');
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Nie udało się odczytać wybranego pliku.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    fileInputEl.addEventListener('change', () => {
+      const f = fileInputEl.files?.[0];
+      clearFileBtn.classList.toggle('hidden', !f);
+    });
+    clearFileBtn.addEventListener('click', () => {
+      fileInputEl.value = '';
+      clearFileBtn.classList.add('hidden');
+    });
+
     document.getElementById('convert-btn').addEventListener('click', async () => {
       const url = document.getElementById('tpkom-url').value.trim();
       const versionOverride = document.getElementById('version-override').value.trim();
-      if (!url) {
-        showAlert('convert-status', 'err', 'Wklej link do pliku PDF lub strony HTML harmonogramu TP-KOM.');
+      const file = fileInputEl.files?.[0] || null;
+      if (!file && !url) {
+        showAlert('convert-status', 'err', 'Wgraj plik PDF/HTML z dysku lub wklej link z tp-kom.pl.');
+        return;
+      }
+      if (file && file.size > 20 * 1024 * 1024) {
+        showAlert('convert-status', 'err', 'Wybrany plik przekracza maksymalny rozmiar 20 MB.');
         return;
       }
       const btn = document.getElementById('convert-btn');
       btn.disabled = true;
-      btn.textContent = 'Pobieranie i konwersja...';
+      btn.textContent = file ? 'Wysyłanie i konwersja pliku...' : 'Pobieranie i konwersja...';
       hideEl('convert-status');
       hideEl('publish-status');
 
       try {
+        const payload = {
+          url: url || undefined,
+          versionOverride: versionOverride || undefined,
+        };
+        if (file) {
+          payload.fileBase64 = await readFileAsBase64(file);
+          payload.fileName = file.name;
+        }
         const data = await apiFetch('/api/convert', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url, versionOverride: versionOverride || undefined }),
+          body: JSON.stringify(payload),
         });
         lastConvertedDataset = data.dataset;
         lastConvertedMeta = { warnings: data.warnings || [], diff: data.diff || null };
         renderPreview(data);
         const fmt = data.sourceType ? data.sourceType.toUpperCase() : 'HTML';
+        const actionVerb = file ? 'Wgrano' : 'Pobrano';
         showAlert(
           'convert-status',
           'ok',
-          `Pobrano plik ${fmt} (${(data.fetchedBytes / 1024).toFixed(0)} KB) i przekonwertowano harmonogram na rok ${data.summary.year}.`
+          `${actionVerb} plik ${fmt} (${(data.fetchedBytes / 1024).toFixed(0)} KB) i przekonwertowano harmonogram na rok ${data.summary.year}.`
         );
       } catch (err) {
         hideEl('preview-card');

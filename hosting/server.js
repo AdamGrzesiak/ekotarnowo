@@ -6,6 +6,7 @@ const { getAuth } = require('firebase-admin/auth');
 const { getFirestore } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
 const {
+  isPdfBuffer,
   fetchTpkomDocument,
   convertTpkomHtmlToSchedule,
   convertTpkomPdfToSchedule,
@@ -432,39 +433,75 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Admin-only PDF / HTML -> JSON converter
+    // Admin-only PDF / HTML -> JSON converter (URL or uploaded file)
     if (urlPath === '/api/convert' && req.method === 'POST') {
       const authCheck = await verifyAdminRequest(req);
       if (!authCheck.ok) {
         sendJson(res, authCheck.status, { error: authCheck.error });
         return;
       }
-      const body = await readJsonBody(req);
+      const body = await readJsonBody(req, 28 * 1024 * 1024);
       const sourceUrl = String(body.url || '').trim();
+      const fileBase64 = typeof body.fileBase64 === 'string' ? body.fileBase64.trim() : '';
+      const fileName = String(body.fileName || '').trim();
       const versionOverride = body.versionOverride ? String(body.versionOverride).trim() : undefined;
-      if (!sourceUrl) {
-        sendJson(res, 400, { error: 'Podaj link do pliku PDF lub strony HTML z harmonogramem TP-KOM.' });
+
+      if (!fileBase64 && !sourceUrl) {
+        sendJson(res, 400, {
+          error: 'Wgraj plik PDF/HTML z dysku lub podaj link z domeny tp-kom.pl.',
+        });
         return;
       }
+
       const active = await getActiveSchedule(true);
-      const fetched = await fetchTpkomDocument(sourceUrl);
+      let kind;
+      let buffer;
+      let html = null;
+      let finalUrl = sourceUrl || active.obj.sourceUrl;
+      let bytes = 0;
+
+      if (fileBase64) {
+        const cleanB64 = fileBase64.includes(',') ? fileBase64.split(',').pop() : fileBase64;
+        buffer = Buffer.from(cleanB64, 'base64');
+        bytes = buffer.length;
+        if (bytes < 500) {
+          sendJson(res, 400, { error: 'Wgrany plik jest pusty lub uszkodzony.' });
+          return;
+        }
+        if (bytes > 20 * 1024 * 1024) {
+          sendJson(res, 400, { error: 'Wgrany plik przekracza limit 20 MB.' });
+          return;
+        }
+        kind = isPdfBuffer(buffer, '', fileName) ? 'pdf' : 'html';
+        if (kind === 'html') {
+          html = buffer.toString('utf8');
+        }
+      } else {
+        const fetched = await fetchTpkomDocument(sourceUrl);
+        kind = fetched.kind;
+        buffer = fetched.buffer;
+        html = fetched.html;
+        finalUrl = fetched.finalUrl;
+        bytes = fetched.bytes;
+      }
+
       const converted =
-        fetched.kind === 'pdf'
-          ? await convertTpkomPdfToSchedule(fetched.buffer, {
-              sourceUrl: fetched.finalUrl,
+        kind === 'pdf'
+          ? await convertTpkomPdfToSchedule(buffer, {
+              sourceUrl: finalUrl,
               baseSchedule: active.obj,
               versionOverride,
             })
-          : convertTpkomHtmlToSchedule(fetched.html, {
-              sourceUrl: fetched.finalUrl,
+          : convertTpkomHtmlToSchedule(html, {
+              sourceUrl: finalUrl,
               baseSchedule: active.obj,
               versionOverride,
             });
       sendJson(res, 200, {
         ok: true,
-        sourceType: fetched.kind,
-        fetchedBytes: fetched.bytes,
-        finalUrl: fetched.finalUrl,
+        sourceType: kind,
+        fetchedBytes: bytes,
+        finalUrl,
         ...converted,
       });
       return;
