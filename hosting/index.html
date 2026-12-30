@@ -305,7 +305,7 @@
     <nav class="nav-bar">
       <div class="nav-inner">
         <button class="tab-btn active" data-tab="overview">Przegląd</button>
-        <button class="tab-btn" data-tab="converter">Konwerter HTML → JSON</button>
+        <button class="tab-btn" data-tab="converter">Konwerter PDF / HTML → JSON</button>
         <button class="tab-btn" data-tab="announcements">Komunikaty</button>
         <button class="tab-btn" data-tab="inspector">Podgląd stref</button>
         <button class="tab-btn" data-tab="history">Historia publikacji</button>
@@ -355,7 +355,7 @@
             <button class="btn btn-sec" id="copy-ota-btn" type="button">Kopiuj</button>
           </div>
           <div class="actions">
-            <button class="btn" id="goto-converter-btn" type="button">Aktualizuj harmonogram (HTML → JSON)</button>
+            <button class="btn" id="goto-converter-btn" type="button">Aktualizuj harmonogram (PDF / HTML → JSON)</button>
             <a class="btn btn-sec" href="/schedule.json" target="_blank" rel="noopener">Otwórz schedule.json</a>
             <button class="btn btn-sec" id="download-live-btn" type="button">Pobierz kopię JSON</button>
             <button class="btn btn-sec" id="refresh-all-btn" type="button">Odśwież dane</button>
@@ -364,7 +364,7 @@
 
         <div class="card">
           <h2>Aktywne źródło TP-KOM</h2>
-          <p class="card-sub">Ostatni adres HTML użyty do wygenerowania aktualnego harmonogramu:</p>
+          <p class="card-sub">Ostatni adres PDF / HTML użyty do wygenerowania aktualnego harmonogramu:</p>
           <div class="url-box">
             <code id="live-source-url">–</code>
           </div>
@@ -374,19 +374,19 @@
       <!-- TAB 2: CONVERTER -->
       <section id="tab-converter" class="hidden">
         <div class="card">
-          <h2>Konwerter HTML TP-KOM → schedule.json</h2>
-          <p class="card-sub">Wklej link do nowej strony HTML harmonogramu ze strony <strong>tp-kom.pl</strong>. Serwer pobierze dokument, odczyta tabele oraz podświetlenia BIO (żółte) i choinek (niebieskie), sprawdzi daty i przygotuje podgląd.</p>
+          <h2>Konwerter PDF / HTML TP-KOM → schedule.json</h2>
+          <p class="card-sub">Wklej link do pliku <strong>PDF</strong> lub strony <strong>HTML</strong> harmonogramu ze strony <strong>tp-kom.pl</strong>. Serwer pobierze dokument, odczyta tabele oraz podświetlenia BIO (żółte) i choinek (niebieskie), sprawdzi daty i przygotuje podgląd.</p>
 
           <div class="row-2">
             <div>
-              <label for="tpkom-url">Link do HTML harmonogramu TP-KOM</label>
+              <label for="tpkom-url">Link do PDF lub HTML harmonogramu TP-KOM</label>
               <input
                 id="tpkom-url"
                 type="url"
-                placeholder="https://www.tp-kom.pl/wp-content/uploads/2027/01/NIERUCHOMOSCI-ZAMIESZKALE-Harmonogram-...html"
+                placeholder="https://www.tp-kom.pl/wp-content/uploads/2026/12/NIERUCHOMOSCI-ZAMIESZKALE-Harmonogram-...pdf"
               />
               <div class="helper">
-                Dozwolone wyłącznie linki z domeny <code>tp-kom.pl</code>.
+                Dozwolone wyłącznie linki <code>.pdf</code> lub <code>.html</code> z domeny <code>tp-kom.pl</code>.
                 <button class="link-btn" id="fill-current-url" type="button">Wklej aktualny link źródłowy</button>
               </div>
             </div>
@@ -398,7 +398,7 @@
           </div>
 
           <div class="actions">
-            <button class="btn" id="convert-btn" type="button">Konwertuj HTML → JSON</button>
+            <button class="btn" id="convert-btn" type="button">Konwertuj PDF / HTML → JSON</button>
           </div>
 
           <div id="convert-status" class="alert hidden"></div>
@@ -938,7 +938,7 @@
       const url = document.getElementById('tpkom-url').value.trim();
       const versionOverride = document.getElementById('version-override').value.trim();
       if (!url) {
-        showAlert('convert-status', 'err', 'Wklej link do strony HTML harmonogramu TP-KOM.');
+        showAlert('convert-status', 'err', 'Wklej link do pliku PDF lub strony HTML harmonogramu TP-KOM.');
         return;
       }
       const btn = document.getElementById('convert-btn');
@@ -956,10 +956,11 @@
         lastConvertedDataset = data.dataset;
         lastConvertedMeta = { warnings: data.warnings || [], diff: data.diff || null };
         renderPreview(data);
+        const fmt = data.sourceType ? data.sourceType.toUpperCase() : 'HTML';
         showAlert(
           'convert-status',
           'ok',
-          `Pobrano ${(data.fetchedBytes / 1024).toFixed(0)} KB i przekonwertowano harmonogram na rok ${data.summary.year}.`
+          `Pobrano plik ${fmt} (${(data.fetchedBytes / 1024).toFixed(0)} KB) i przekonwertowano harmonogram na rok ${data.summary.year}.`
         );
       } catch (err) {
         hideEl('preview-card');
@@ -968,7 +969,7 @@
         showAlert('convert-status', 'err', err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Konwertuj HTML → JSON';
+        btn.textContent = 'Konwertuj PDF / HTML → JSON';
       }
     });
 

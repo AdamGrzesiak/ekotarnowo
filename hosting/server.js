@@ -6,8 +6,9 @@ const { getAuth } = require('firebase-admin/auth');
 const { getFirestore } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
 const {
-  fetchTpkomHtml,
+  fetchTpkomDocument,
   convertTpkomHtmlToSchedule,
+  convertTpkomPdfToSchedule,
   validateDataset,
   bumpVersion,
   diffSchedules,
@@ -431,7 +432,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Admin-only HTML -> JSON converter
+    // Admin-only PDF / HTML -> JSON converter
     if (urlPath === '/api/convert' && req.method === 'POST') {
       const authCheck = await verifyAdminRequest(req);
       if (!authCheck.ok) {
@@ -442,18 +443,26 @@ const server = http.createServer(async (req, res) => {
       const sourceUrl = String(body.url || '').trim();
       const versionOverride = body.versionOverride ? String(body.versionOverride).trim() : undefined;
       if (!sourceUrl) {
-        sendJson(res, 400, { error: 'Podaj link do strony HTML z harmonogramem TP-KOM.' });
+        sendJson(res, 400, { error: 'Podaj link do pliku PDF lub strony HTML z harmonogramem TP-KOM.' });
         return;
       }
       const active = await getActiveSchedule(true);
-      const fetched = await fetchTpkomHtml(sourceUrl);
-      const converted = convertTpkomHtmlToSchedule(fetched.html, {
-        sourceUrl: fetched.finalUrl,
-        baseSchedule: active.obj,
-        versionOverride,
-      });
+      const fetched = await fetchTpkomDocument(sourceUrl);
+      const converted =
+        fetched.kind === 'pdf'
+          ? await convertTpkomPdfToSchedule(fetched.buffer, {
+              sourceUrl: fetched.finalUrl,
+              baseSchedule: active.obj,
+              versionOverride,
+            })
+          : convertTpkomHtmlToSchedule(fetched.html, {
+              sourceUrl: fetched.finalUrl,
+              baseSchedule: active.obj,
+              versionOverride,
+            });
       sendJson(res, 200, {
         ok: true,
+        sourceType: fetched.kind,
         fetchedBytes: fetched.bytes,
         finalUrl: fetched.finalUrl,
         ...converted,

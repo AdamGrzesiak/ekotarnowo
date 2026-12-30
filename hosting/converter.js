@@ -60,13 +60,28 @@ function isAllowedTpkomUrl(rawUrl) {
   return { ok: true, url: parsed.toString() };
 }
 
-async function fetchTpkomHtml(rawUrl) {
+function isPdfBuffer(buf, contentType = '', finalUrl = '') {
+  if (buf && buf.length >= 5 && buf.subarray(0, 5).toString('ascii') === '%PDF-') {
+    return true;
+  }
+  if (/application\/pdf/i.test(contentType)) {
+    return true;
+  }
+  try {
+    const pathname = new URL(finalUrl).pathname.toLowerCase();
+    return pathname.endsWith('.pdf');
+  } catch {
+    return /\.pdf($|\?)/i.test(finalUrl);
+  }
+}
+
+async function fetchTpkomDocument(rawUrl) {
   const check = isAllowedTpkomUrl(rawUrl);
   if (!check.ok) {
     throw new Error(check.error);
   }
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
+  const timeout = setTimeout(() => controller.abort(), 30000);
   try {
     const res = await fetch(check.url, {
       method: 'GET',
@@ -74,34 +89,50 @@ async function fetchTpkomHtml(rawUrl) {
       signal: controller.signal,
       headers: {
         'User-Agent': BROWSER_USER_AGENT,
-        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        Accept: 'application/pdf,text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         'Accept-Language': 'pl-PL,pl;q=0.9,en;q=0.5',
       },
     });
     if (!res.ok) {
       throw new Error(`Serwer TP-KOM zwrócił błąd HTTP ${res.status}.`);
     }
-    const finalCheck = isAllowedTpkomUrl(res.url || check.url);
+    const finalUrl = res.url || check.url;
+    const finalCheck = isAllowedTpkomUrl(finalUrl);
     if (!finalCheck.ok) {
       throw new Error('Przekierowanie poza domenę tp-kom.pl zostało zablokowane.');
     }
     const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length > 12 * 1024 * 1024) {
-      throw new Error('Pobrany plik HTML przekracza limit 12 MB.');
+    if (buf.length > 20 * 1024 * 1024) {
+      throw new Error('Pobrany plik przekracza limit 20 MB.');
+    }
+    const contentType = res.headers.get('content-type') || '';
+    if (isPdfBuffer(buf, contentType, finalUrl)) {
+      if (buf.length < 1000) {
+        throw new Error('Serwer TP-KOM nie zwrócił poprawnego pliku PDF harmonogramu.');
+      }
+      return { kind: 'pdf', buffer: buf, html: null, finalUrl, bytes: buf.length };
     }
     const html = buf.toString('utf8');
     if (html.length < 500 || html.includes('Brak dostepu')) {
       throw new Error('Serwer TP-KOM nie zwrócił poprawnego dokumentu harmonogramu.');
     }
-    return { html, finalUrl: res.url || check.url, bytes: buf.length };
+    return { kind: 'html', buffer: buf, html, finalUrl, bytes: buf.length };
   } catch (err) {
     if (err.name === 'AbortError') {
-      throw new Error('Przekroczono czas oczekiwania na pobranie strony z tp-kom.pl.');
+      throw new Error('Przekroczono czas oczekiwania na pobranie pliku z tp-kom.pl.');
     }
     throw err;
   } finally {
     clearTimeout(timeout);
   }
+}
+
+async function fetchTpkomHtml(rawUrl) {
+  const doc = await fetchTpkomDocument(rawUrl);
+  if (doc.kind !== 'html') {
+    throw new Error('Podany link prowadzi do pliku PDF zamiast HTML.');
+  }
+  return { html: doc.html, finalUrl: doc.finalUrl, bytes: doc.bytes };
 }
 
 /**
@@ -769,11 +800,551 @@ function convertTpkomHtmlToSchedule(html, { sourceUrl, baseSchedule, versionOver
   };
 }
 
+function parseFillRgb(arg) {
+  if (typeof arg === 'string') {
+    const hex = arg.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+      return [
+        parseInt(hex.slice(1, 3), 16),
+        parseInt(hex.slice(3, 5), 16),
+        parseInt(hex.slice(5, 7), 16),
+      ];
+    }
+    if (/^#[0-9a-fA-F]{3}$/.test(hex)) {
+      return [
+        parseInt(hex[1] + hex[1], 16),
+        parseInt(hex[2] + hex[2], 16),
+        parseInt(hex[3] + hex[3], 16),
+      ];
+    }
+  }
+  if (Array.isArray(arg) && arg.length >= 3) {
+    const scale = arg.every((v) => v >= 0 && v <= 1) ? 255 : 1;
+    return [arg[0] * scale, arg[1] * scale, arg[2] * scale];
+  }
+  return null;
+}
+
+function classifyRgbHighlight(rgb) {
+  if (!rgb) return null;
+  const [r, g, b] = rgb;
+  if (r > 200 && g > 200 && b < 120) return 'bio';
+  if (r < 120 && g > 155 && b > 190) return 'tree';
+  return null;
+}
+
+function multiplyMatrix(m1, m2) {
+  return [
+    m1[0] * m2[0] + m1[2] * m2[1],
+    m1[1] * m2[0] + m1[3] * m2[1],
+    m1[0] * m2[2] + m1[2] * m2[3],
+    m1[1] * m2[2] + m1[3] * m2[3],
+    m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+    m1[1] * m2[4] + m1[3] * m2[5] + m1[5],
+  ];
+}
+
+function applyMatrix(m, x, y) {
+  return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+}
+
+async function extractHighlightsFromPdfPage(page, pdfjsLib) {
+  const OPS = pdfjsLib.OPS;
+  const ops = await page.getOperatorList();
+  const bioRects = [];
+  const treeRects = [];
+
+  const stack = [];
+  let ctm = [1, 0, 0, 1, 0, 0];
+  let fillRgb = null;
+
+  for (let i = 0; i < ops.fnArray.length; i++) {
+    const fn = ops.fnArray[i];
+    const args = ops.argsArray[i];
+    if (fn === OPS.save) {
+      stack.push({ ctm: [...ctm], fillRgb: fillRgb ? [...fillRgb] : null });
+    } else if (fn === OPS.restore) {
+      const prev = stack.pop();
+      if (prev) {
+        ctm = prev.ctm;
+        fillRgb = prev.fillRgb;
+      }
+    } else if (fn === OPS.transform && Array.isArray(args) && args.length >= 6) {
+      ctm = multiplyMatrix(ctm, args);
+    } else if (fn === OPS.setFillRGBColor && args && args.length >= 1) {
+      fillRgb = parseFillRgb(args[0]);
+    } else if (fn === OPS.setFillGray && args && args.length >= 1) {
+      const v = Math.round(Number(args[0]) * 255);
+      fillRgb = [v, v, v];
+    } else if (fn === OPS.constructPath && args && args.length >= 3) {
+      const drawOp = args[0];
+      if (drawOp !== OPS.fill && drawOp !== OPS.eoFill && drawOp !== OPS.fillStroke && drawOp !== OPS.eoFillStroke) {
+        continue;
+      }
+      const kind = classifyRgbHighlight(fillRgb);
+      if (!kind) continue;
+      const bbox = args[2];
+      if (bbox && bbox.length >= 4) {
+        const [x0, y0] = applyMatrix(ctm, bbox[0], bbox[1]);
+        const [x1, y1] = applyMatrix(ctm, bbox[2], bbox[3]);
+        const rect = {
+          x0: Math.min(x0, x1),
+          y0: Math.min(y0, y1),
+          x1: Math.max(x0, x1),
+          y1: Math.max(y0, y1),
+        };
+        if (kind === 'bio') bioRects.push(rect);
+        else treeRects.push(rect);
+      }
+    }
+  }
+
+  return { bioRects, treeRects };
+}
+
+function pointInAnyRect(x, y, rects, tol = 1.5) {
+  for (const r of rects) {
+    if (x >= r.x0 - tol && x <= r.x1 + tol && y >= r.y0 - tol && y <= r.y1 + tol) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function extractPdfTextTokens(textContent) {
+  const tokens = [];
+  for (const item of textContent.items || []) {
+    const raw = (item.str || '').trim();
+    if (!raw) continue;
+    const t = item.transform || [1, 0, 0, 1, 0, 0];
+    const x = t[4];
+    const y = t[5];
+    const h = Math.abs(item.height || t[3] || 7);
+    const w = Math.abs(item.width || 0);
+    tokens.push({
+      text: raw,
+      x0: x,
+      y0: y,
+      x1: x + w,
+      y1: y + h,
+      cx: x + w / 2,
+      cy: y + h / 2,
+      h,
+      w,
+    });
+  }
+  return tokens;
+}
+
+function extractMonthlyTableFromPdf(tokens, minX, maxX, highlights, detectHighlights) {
+  const half = tokens.filter((t) => t.cx >= minX && t.cx < maxX);
+
+  // Locate Roman month headers I..XII on a single horizontal line (top-down in PDF user space = large Y)
+  const romanTokens = half
+    .filter((t) => ROMAN_MONTHS.includes(t.text))
+    .sort((a, b) => b.cy - a.cy);
+  const headerGroups = [];
+  for (const tok of romanTokens) {
+    const existing = headerGroups.find((g) => Math.abs(g.cy - tok.cy) <= 4.0);
+    if (existing) existing.items.push(tok);
+    else headerGroups.push({ cy: tok.cy, items: [tok] });
+  }
+  const headerRow = headerGroups.find((g) => {
+    const labels = new Set(g.items.map((t) => t.text));
+    return ROMAN_MONTHS.every((rm) => labels.has(rm));
+  });
+  if (!headerRow) {
+    throw new Error('Nie znaleziono nagłówków miesięcy (I–XII) w tabeli PDF.');
+  }
+
+  const monthCenters = ROMAN_MONTHS.map((rm) => headerRow.items.find((t) => t.text === rm).cx);
+  const firstMonthX = Math.min(...monthCenters) - 9.0;
+  const headerBottomY = Math.min(...headerRow.items.map((t) => t.y0)) - 1.5;
+
+  // Stop above footer notes ("Drogi mieszkańcu..." / "Wszystkie terminy...")
+  const footerCandidates = half.filter(
+    (t) =>
+      t.cy < headerBottomY - 200 &&
+      (/^(drogi|wszystkie)$/i.test(t.text) || /wszystkie terminy|drogi mieszkańcu/i.test(t.text))
+  );
+  const footerTopY = footerCandidates.length
+    ? Math.max(...footerCandidates.map((t) => t.y1)) + 1.5
+    : 0;
+
+  const dataTokens = half.filter((t) => t.cy < headerBottomY && t.cy > footerTopY);
+
+  // Collect numeric day tokens inside month columns
+  const byMonth = Array.from({ length: 12 }, () => []);
+  for (const tok of dataTokens) {
+    if (tok.cx < firstMonthX) continue;
+    // Split tokens containing multiple numbers separated by whitespace if PDF emitted them together
+    const parts = tok.text.split(/\s+/);
+    if (parts.length === 1 && /^([1-9]|[12]\d|3[01])$/.test(tok.text)) {
+      let bestM = 0;
+      let bestD = Infinity;
+      for (let m = 0; m < 12; m++) {
+        const dist = Math.abs(tok.cx - monthCenters[m]);
+        if (dist < bestD) {
+          bestD = dist;
+          bestM = m;
+        }
+      }
+      if (bestD <= 18) {
+        byMonth[bestM].push({ ...tok, day: parseInt(tok.text, 10) });
+      }
+    }
+  }
+
+  // Within each month column, split top-to-bottom tokens into rows when day <= prevDay or vertical gap > 10pt
+  const rowGroupsByMonth = byMonth.map((list) => {
+    const sorted = [...list].sort((a, b) => b.cy - a.cy);
+    const groups = [];
+    for (const item of sorted) {
+      if (groups.length === 0) {
+        groups.push([item]);
+      } else {
+        const prev = groups[groups.length - 1][groups[groups.length - 1].length - 1];
+        const gap = prev.y0 - item.y1;
+        if (item.day <= prev.day || gap > 10.0) {
+          groups.push([item]);
+        } else {
+          groups[groups.length - 1].push(item);
+        }
+      }
+    }
+    return groups;
+  });
+
+  const counts = rowGroupsByMonth.map((g) => g.length);
+  const maxRows = Math.max(...counts, 0);
+  if (maxRows === 0 || counts.some((c) => c !== maxRows)) {
+    throw new Error(`Niespójna liczba wierszy w kolumnach miesięcy PDF (${counts.join(', ')}).`);
+  }
+
+  const rowCentersY = Array.from({ length: maxRows }, (_, ri) => {
+    const ys = [];
+    for (let m = 0; m < 12; m++) {
+      for (const item of rowGroupsByMonth[m][ri]) ys.push(item.cy);
+    }
+    return ys.reduce((a, b) => a + b, 0) / ys.length;
+  });
+
+  const labelTokens = dataTokens.filter((t) => t.cx < firstMonthX);
+  const rows = [];
+  for (let ri = 0; ri < maxRows; ri++) {
+    const daysByMonth = Array.from({ length: 12 }, () => []);
+    const bioByMonth = Array.from({ length: 12 }, () => []);
+    const treesByMonth = Array.from({ length: 12 }, () => []);
+
+    for (let m = 0; m < 12; m++) {
+      for (const item of rowGroupsByMonth[m][ri]) {
+        if (!daysByMonth[m].includes(item.day)) {
+          daysByMonth[m].push(item.day);
+        }
+        if (detectHighlights && highlights) {
+          if (pointInAnyRect(item.cx, item.cy, highlights.bioRects) && !bioByMonth[m].includes(item.day)) {
+            bioByMonth[m].push(item.day);
+          }
+          if (pointInAnyRect(item.cx, item.cy, highlights.treeRects) && !treesByMonth[m].includes(item.day)) {
+            treesByMonth[m].push(item.day);
+          }
+        }
+      }
+      daysByMonth[m].sort((a, b) => a - b);
+      bioByMonth[m].sort((a, b) => a - b);
+      treesByMonth[m].sort((a, b) => a - b);
+    }
+
+    const rLabels = labelTokens
+      .filter((tok) => {
+        let best = 0;
+        let bestDist = Infinity;
+        for (let k = 0; k < maxRows; k++) {
+          const d = Math.abs(tok.cy - rowCentersY[k]);
+          if (d < bestDist) {
+            bestDist = d;
+            best = k;
+          }
+        }
+        return best === ri;
+      })
+      .sort((a, b) => (Math.round(b.cy / 5) - Math.round(a.cy / 5)) || (a.x0 - b.x0));
+
+    rows.push({
+      label: rLabels.map((t) => t.text).join(' ').replace(/\s+/g, ' ').trim(),
+      daysByMonth,
+      bioByMonth,
+      treesByMonth,
+    });
+  }
+
+  return rows;
+}
+
+function extractBulkyTableFromPdf(tokens, year) {
+  // Find "Dzień odbioru" header and "Zasady odbioru odpadów wielkogabarytowych" footer
+  const headerToken = tokens.find((t) => /dzień\s+odbioru/i.test(t.text));
+  const odbioruFallback =
+    headerToken || tokens.find((t) => /odbioru/i.test(t.text) && t.x0 > 180 && t.x0 < 400);
+  if (!odbioruFallback) {
+    throw new Error('Nie znaleziono tabeli odpadów wielkogabarytowych na stronie 2 PDF.');
+  }
+  const dateColMinX = odbioruFallback.x0 - 25;
+  const headerBottomY = odbioruFallback.y0 - 3;
+
+  const footerToken = tokens.find(
+    (t) => t.y1 < headerBottomY - 100 && /zasady\s+odbioru\s+odpadów\s+wielkogabarytowych/i.test(t.text)
+  );
+  const footerTopY = footerToken ? footerToken.y1 + 2 : headerBottomY - 330;
+
+  const tableTokens = tokens.filter(
+    (t) => t.x0 < 400 && t.cy < headerBottomY && t.cy > footerTopY
+  );
+  const dateTokens = tableTokens
+    .filter((t) => t.cx >= dateColMinX)
+    .sort((a, b) => b.cy - a.cy);
+
+  // Pair Polish dates in the right column into row groups (inside cell gap ~3pt, between rows ~6.8-10pt)
+  const dateRowGroups = [];
+  for (const tok of dateTokens) {
+    const existing = dateRowGroups[dateRowGroups.length - 1];
+    if (!existing) {
+      dateRowGroups.push({ topY: tok.y1, bottomY: tok.y0, items: [tok] });
+    } else {
+      const gap = existing.bottomY - tok.y1;
+      if (gap <= 5.0) {
+        existing.bottomY = Math.min(existing.bottomY, tok.y0);
+        existing.items.push(tok);
+      } else {
+        dateRowGroups.push({ topY: tok.y1, bottomY: tok.y0, items: [tok] });
+      }
+    }
+  }
+
+  const labelTokens = tableTokens.filter((t) => t.cx < dateColMinX);
+  const rows = [];
+  for (const grp of dateRowGroups) {
+    const text = grp.items
+      .sort((a, b) => (Math.round(b.cy / 4) - Math.round(a.cy / 4)) || (a.x0 - b.x0))
+      .map((t) => t.text)
+      .join(' ');
+    const dates = parsePolishDatesToIso(text, year);
+    if (dates.length === 0) continue;
+    const centerY = (grp.topY + grp.bottomY) / 2;
+    rows.push({ centerY, dates, labelTokens: [] });
+  }
+
+  // Assign left-column label tokens to nearest bulky row
+  for (const tok of labelTokens) {
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < rows.length; i++) {
+      const d = Math.abs(tok.cy - rows[i].centerY);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    if (rows[bestIdx]) rows[bestIdx].labelTokens.push(tok);
+  }
+
+  return rows.map((r) => ({
+    label: r.labelTokens
+      .sort((a, b) => (Math.round(b.cy / 4) - Math.round(a.cy / 4)) || (a.x0 - b.x0))
+      .map((t) => t.text)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim(),
+    dates: r.dates,
+  }));
+}
+
+function buildScheduleResult({
+  t1Rows,
+  t2Rows,
+  t3Rows,
+  year,
+  hotlinePhone,
+  sourceUrl,
+  baseSchedule,
+  versionOverride,
+  warnings,
+  sourceType,
+}) {
+  const t1Mixed = {};
+  t1Rows.forEach((r, idx) => {
+    t1Mixed[`T1_${idx + 1}`] = r.daysByMonth;
+  });
+
+  // Keep compatibility if baseSchedule references a T1 key not present in the new PDF (e.g. T1_11 wspolnoty)
+  for (const loc of baseSchedule.locations || []) {
+    if (loc.t1Key && !t1Mixed[loc.t1Key]) {
+      t1Mixed[loc.t1Key] = Array.from({ length: 12 }, () => []);
+      warnings.push(
+        `Brak wiersza ${loc.t1Key} (${loc.name}) w dokumencie — ustawiono puste miesiące dla zachowania kompatybilności.`
+      );
+    }
+  }
+
+  const t2Segregated = {};
+  const t2Bio = {};
+  const t2Trees = {};
+  t2Rows.forEach((r, idx) => {
+    const key = `T2_${idx + 1}`;
+    t2Segregated[key] = r.daysByMonth;
+    t2Bio[key] = r.bioByMonth;
+    t2Trees[key] = r.treesByMonth;
+  });
+
+  const t3Bulky = {};
+  t3Rows.forEach((r, idx) => {
+    t3Bulky[`T3_${idx + 1}`] = r.dates;
+  });
+
+  const version = versionOverride || bumpVersion(baseSchedule.version, year);
+
+  const dataset = {
+    schemaVersion: 1,
+    version,
+    year,
+    updatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+    sourceUrl: sourceUrl || baseSchedule.sourceUrl,
+    hotlinePhone,
+    hotlineExtensions: baseSchedule.hotlineExtensions,
+    websiteUrl: baseSchedule.websiteUrl,
+    t1Mixed,
+    t2Segregated,
+    t2Bio,
+    t2Trees,
+    t3Bulky,
+    tpGroupA: baseSchedule.tpGroupA,
+    tpGroupB: baseSchedule.tpGroupB,
+    tpGroupC: baseSchedule.tpGroupC,
+    locations: baseSchedule.locations,
+    announcements: baseSchedule.announcements || [],
+  };
+
+  const validationErrors = validateDataset(dataset);
+  const diff = diffSchedules(baseSchedule, dataset);
+
+  const countDates = (tbl) =>
+    Object.values(tbl).reduce(
+      (sum, arr) => sum + arr.reduce((s, m) => s + (Array.isArray(m) ? m.length : 1), 0),
+      0
+    );
+
+  return {
+    sourceType,
+    dataset,
+    validationErrors,
+    warnings,
+    diff,
+    summary: {
+      year,
+      version,
+      t1Rows: t1Rows.length,
+      t2Rows: t2Rows.length,
+      t3Rows: t3Rows.length,
+      t1Dates: countDates(t1Mixed),
+      t2Dates: countDates(t2Segregated),
+      bioDates: countDates(t2Bio),
+      treeDates: countDates(t2Trees),
+      bulkyDates: countDates(t3Bulky),
+      rowLabels: {
+        t1: t1Rows.map((r, i) => ({ key: `T1_${i + 1}`, label: r.label })),
+        t2: t2Rows.map((r, i) => ({ key: `T2_${i + 1}`, label: r.label })),
+        t3: t3Rows.map((r, i) => ({ key: `T3_${i + 1}`, label: r.label })),
+      },
+    },
+  };
+}
+
+/**
+ * Converts a raw TP-KOM PDF Buffer into an EkoTarnowo schemaVersion=1 schedule JSON using pdfjs-dist.
+ */
+async function convertTpkomPdfToSchedule(pdfBuffer, { sourceUrl, baseSchedule, versionOverride } = {}) {
+  if (!baseSchedule) {
+    throw new Error('Brak bazowego szablonu schedule.json do zmapowania miejscowości.');
+  }
+  const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const data = pdfBuffer instanceof Uint8Array
+    ? new Uint8Array(pdfBuffer.buffer, pdfBuffer.byteOffset, pdfBuffer.byteLength)
+    : new Uint8Array(pdfBuffer);
+  const doc = await pdfjsLib.getDocument({
+    data,
+    useSystemFonts: true,
+    disableFontFace: true,
+    verbosity: 0,
+  }).promise;
+
+  if (doc.numPages < 2) {
+    throw new Error(`Plik PDF ma tylko ${doc.numPages} stronę — oczekiwano dwustronicowego harmonogramu TP-KOM.`);
+  }
+
+  const page1 = await doc.getPage(1);
+  const vp1 = page1.getViewport({ scale: 1 });
+  const p1Tokens = extractPdfTextTokens(await page1.getTextContent());
+  const highlights = await extractHighlightsFromPdfPage(page1, pdfjsLib);
+
+  const page2 = await doc.getPage(2);
+  const p2Tokens = extractPdfTextTokens(await page2.getTextContent());
+
+  const headerText = p1Tokens
+    .filter((t) => t.cy > vp1.height - 60)
+    .map((t) => t.text)
+    .join(' ');
+  const yearMatch = headerText.match(/w\s+(20\d{2})\s*r\.?/i);
+  const year = yearMatch ? parseInt(yearMatch[1], 10) : baseSchedule.year;
+
+  const p2Text = p2Tokens.map((t) => t.text).join(' ');
+  const hotlineMatch = `${headerText} ${p2Text}`.match(/(\d{2}-\d{4}-\d{3})/);
+  const hotlinePhone = hotlineMatch ? hotlineMatch[1] : baseSchedule.hotlinePhone;
+
+  const midX = vp1.width / 2;
+  const t1Rows = extractMonthlyTableFromPdf(p1Tokens, 0, midX, null, false);
+  const t2Rows = extractMonthlyTableFromPdf(p1Tokens, midX, vp1.width, highlights, true);
+  const t3Rows = extractBulkyTableFromPdf(p2Tokens, year);
+
+  const warnings = [];
+  const expectedT1 = Object.keys(baseSchedule.t1Mixed).length;
+  const expectedT2 = Object.keys(baseSchedule.t2Segregated).length;
+  const expectedT3 = Object.keys(baseSchedule.t3Bulky).length;
+
+  if (t1Rows.length !== expectedT1) {
+    warnings.push(`Tabela 1 (niesegregowane): wykryto ${t1Rows.length} wierszy zamiast ${expectedT1}.`);
+  }
+  if (t2Rows.length !== expectedT2) {
+    warnings.push(`Tabela 2 (segregowane): wykryto ${t2Rows.length} wierszy zamiast ${expectedT2}.`);
+  }
+  if (t3Rows.length !== expectedT3) {
+    warnings.push(`Tabela 3 (wielkogabarytowe): wykryto ${t3Rows.length} wierszy zamiast ${expectedT3}.`);
+  }
+  if (highlights.bioRects.length === 0 && highlights.treeRects.length === 0) {
+    warnings.push('Nie wykryto kolorowych prostokątów podświetleń BIO/choinek w pliku PDF.');
+  }
+
+  return buildScheduleResult({
+    t1Rows,
+    t2Rows,
+    t3Rows,
+    year,
+    hotlinePhone,
+    sourceUrl,
+    baseSchedule,
+    versionOverride,
+    warnings,
+    sourceType: 'pdf',
+  });
+}
+
 module.exports = {
   isAllowedTpkomUrl,
+  isPdfBuffer,
+  fetchTpkomDocument,
   fetchTpkomHtml,
   decodePngRgb,
   convertTpkomHtmlToSchedule,
+  convertTpkomPdfToSchedule,
   validateDataset,
   bumpVersion,
   diffSchedules,
