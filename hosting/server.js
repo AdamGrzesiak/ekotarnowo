@@ -83,6 +83,25 @@ if (process.env.FCM_SERVICE_ACCOUNT_JSON) {
   }
 }
 
+const FCM_LOCATION_TOPIC_PREFIX = 'tpkom_loc_';
+
+function sanitizeTargetLocationIds(rawIds, dataset) {
+  if (!Array.isArray(rawIds) || rawIds.length === 0) return [];
+  const validSet = new Set((dataset?.locations || []).map((l) => l.id));
+  const unique = [];
+  for (const raw of rawIds) {
+    const id = String(raw || '').trim();
+    if (id && validSet.has(id) && !unique.includes(id)) {
+      unique.push(id);
+    }
+  }
+  // Selecting every single location is equivalent to broadcasting to everyone
+  if (validSet.size > 0 && unique.length >= validSet.size) {
+    return [];
+  }
+  return unique;
+}
+
 async function sendAnnouncementPush(ann) {
   if (!messagingAdmin || !ann) {
     return { sent: false, error: 'FCM nie jest skonfigurowane.' };
@@ -97,8 +116,9 @@ async function sendAnnouncementPush(ann) {
         : 'Komunikat TP-KOM';
     const color = isUrgent ? '#DC2626' : isWarn ? '#EAB308' : '#2563EB';
     const notifTitle = ann.title ? `${prefix}: ${ann.title}` : prefix;
-    const messageId = await messagingAdmin.send({
-      topic: FCM_ANNOUNCEMENTS_TOPIC,
+    const targetIds = Array.isArray(ann.targetLocationIds) ? ann.targetLocationIds : [];
+
+    const basePayload = {
       notification: {
         title: notifTitle,
         body: ann.body,
@@ -109,6 +129,7 @@ async function sendAnnouncementPush(ann) {
         title: String(ann.title || ''),
         body: String(ann.body || ''),
         severity: String(ann.severity || 'info'),
+        targetLocationIds: targetIds.join(','),
       },
       android: {
         priority: 'high',
@@ -128,8 +149,39 @@ async function sendAnnouncementPush(ann) {
           },
         },
       },
-    });
-    return { sent: true, messageId };
+    };
+
+    if (targetIds.length === 0) {
+      const messageId = await messagingAdmin.send({
+        topic: FCM_ANNOUNCEMENTS_TOPIC,
+        ...basePayload,
+      });
+      return { sent: true, messageId, scope: 'all' };
+    }
+
+    const topics = targetIds
+      .map((id) => `${FCM_LOCATION_TOPIC_PREFIX}${id.replace(/[^a-zA-Z0-9-_.~%]/g, '_')}`);
+
+    if (topics.length === 1) {
+      const messageId = await messagingAdmin.send({
+        topic: topics[0],
+        ...basePayload,
+      });
+      return { sent: true, messageId, scope: 'regions', targetCount: 1 };
+    }
+
+    // FCM condition supports up to 5 topics per expression
+    const messageIds = [];
+    for (let i = 0; i < topics.length; i += 5) {
+      const chunk = topics.slice(i, i + 5);
+      const condition = chunk.map((t) => `'${t}' in topics`).join(' || ');
+      const messageId = await messagingAdmin.send({
+        condition,
+        ...basePayload,
+      });
+      messageIds.push(messageId);
+    }
+    return { sent: true, messageId: messageIds[0], messageIds, scope: 'regions', targetCount: topics.length };
   } catch (err) {
     console.warn('FCM push send warning:', err.message);
     return { sent: false, error: err.message };
@@ -528,6 +580,7 @@ const server = http.createServer(async (req, res) => {
 
       let publishedAnn = null;
       if (body.announcement && body.announcement.title && body.announcement.body) {
+        const targetLocationIds = sanitizeTargetLocationIds(body.announcement.targetLocationIds, dataset);
         const ann = {
           id: `ann-${Date.now()}`,
           title: String(body.announcement.title).trim().slice(0, 120),
@@ -538,6 +591,9 @@ const server = http.createServer(async (req, res) => {
         };
         if (body.announcement.expiresAt && /^\d{4}-\d{2}-\d{2}/.test(body.announcement.expiresAt)) {
           ann.expiresAt = String(body.announcement.expiresAt).trim();
+        }
+        if (targetLocationIds.length > 0) {
+          ann.targetLocationIds = targetLocationIds;
         }
         publishedAnn = ann;
         dataset.announcements = [ann, ...currentAnnouncements];
@@ -585,13 +641,22 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 400, { error: 'Podaj tytuł oraz treść komunikatu.' });
         return;
       }
+      const active = await getActiveSchedule(true);
+      const targetLocationIds = sanitizeTargetLocationIds(body.targetLocationIds, active.obj);
+      if (body.targetScope === 'selected' && targetLocationIds.length === 0 && Array.isArray(body.targetLocationIds) && body.targetLocationIds.length === 0) {
+        sendJson(res, 400, { error: 'Wybierz co najmniej jeden rejon lub ustaw wysyłkę do wszystkich mieszkańców.' });
+        return;
+      }
+
       const severity = ['info', 'warning', 'urgent'].includes(body.severity) ? body.severity : 'info';
       const ann = { id: `ann-${Date.now()}`, title, body: text, severity };
       if (body.expiresAt && /^\d{4}-\d{2}-\d{2}/.test(String(body.expiresAt).trim())) {
         ann.expiresAt = String(body.expiresAt).trim();
       }
+      if (targetLocationIds.length > 0) {
+        ann.targetLocationIds = targetLocationIds;
+      }
 
-      const active = await getActiveSchedule(true);
       const nextDataset = JSON.parse(JSON.stringify(active.obj));
       nextDataset.updatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
       nextDataset.announcements = [ann, ...(Array.isArray(nextDataset.announcements) ? nextDataset.announcements : [])];

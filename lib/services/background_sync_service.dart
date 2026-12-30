@@ -59,8 +59,11 @@ void ekoTarnowoCallbackDispatcher() {
       );
 
       // 4. Notify user immediately about new TP-KOM announcements or real schedule update
-      if (syncRes.newAnnouncements.isNotEmpty) {
-        for (final announcement in syncRes.newAnnouncements) {
+      final relevantAnnouncements = syncRes.newAnnouncements
+          .where((a) => a.appliesToLocation(locId))
+          .toList();
+      if (relevantAnnouncements.isNotEmpty) {
+        for (final announcement in relevantAnnouncements) {
           await NotificationService.instance
               .showAnnouncementNotification(announcement);
         }

@@ -86,7 +86,7 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img { width: 40px; height: 40px; border-radius: 11px; }
     .brand-title { font-weight: 800; font-size: 17px; letter-spacing: -0.3px; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
+    .brand-sub { font-size: 12.5px; color: var(--muted); }
     .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pill {
       display: inline-flex; align-items: center; gap: 6px;
@@ -97,6 +97,7 @@
     .pill-ok { background: var(--ok-soft); border-color: #bbf7d0; color: var(--ok); }
     .pill-warn { background: var(--warn-soft); border-color: #fde68a; color: var(--warn); }
     .pill-danger { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
+    .pill-info { background: var(--info-soft); border-color: #bfdbfe; color: var(--info); }
 
     /* Tabs */
     .nav-bar {
@@ -115,7 +116,7 @@
       background: none;
       border: 0;
       border-bottom: 2.5px solid transparent;
-      padding: 12px 16px;
+      padding: 13px 16px;
       font-size: 14px;
       font-weight: 600;
       color: var(--muted);
@@ -144,7 +145,7 @@
     .card-sub { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -154,9 +155,33 @@
       border-radius: 16px;
       padding: 16px 18px;
     }
-    .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 700; }
+    .kpi .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 700; }
     .kpi .v { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 4px; }
-    .kpi .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .kpi .s { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Quick action tiles */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .quick-tile {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      font-family: inherit;
+    }
+    .quick-tile:hover {
+      border-color: var(--teal);
+      background: #f0fdfa;
+      transform: translateY(-1px);
+    }
+    .quick-tile .qt-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .quick-tile .qt-desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
 
     /* Buttons & Inputs */
     .btn {
@@ -170,6 +195,7 @@
     .btn-full { width: 100%; padding: 12px 18px; font-size: 15px; }
     .btn-sec { background: #f1f5f9; color: var(--text); border: 1px solid #cbd5e1; }
     .btn-sec:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
     .btn-publish { background: #15803d; }
     .btn-publish:hover:not(:disabled) { background: #166534; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; padding: 6px 12px; font-size: 13px; }
@@ -180,8 +206,8 @@
       font-size: 12.5px; cursor: pointer; padding: 0; text-decoration: underline;
     }
 
-    label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
-    input[type="url"], input[type="text"], input[type="date"], textarea, select {
+    label { display: block; font-size: 13.5px; font-weight: 700; color: #334155; margin: 12px 0 6px; }
+    input[type="url"], input[type="text"], input[type="search"], input[type="date"], textarea, select {
       width: 100%; padding: 10px 13px; border-radius: 10px;
       border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit;
       background: #fff; color: var(--text);
@@ -195,6 +221,92 @@
       .row-2, .row-eq { grid-template-columns: 1fr; }
     }
     .helper { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+
+    /* Dropzone */
+    .upload-box {
+      padding: 18px;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      background: var(--surface-2);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .upload-box.has-file {
+      border-color: var(--teal);
+      background: #f0fdfa;
+    }
+
+    /* Audience / Region picker */
+    .scope-toggle {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .scope-opt {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin: 0;
+      font-weight: 500;
+    }
+    .scope-opt input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--teal);
+    }
+    .scope-opt.selected {
+      border-color: var(--teal);
+      background: #f0fdfa;
+    }
+    .scope-opt-title { font-weight: 700; font-size: 14px; color: var(--text); }
+    .scope-opt-sub { font-size: 12.5px; color: var(--muted); }
+
+    .region-picker {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .region-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin: 8px 0 10px;
+    }
+    .region-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+    .region-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .region-item:hover { border-color: #94a3b8; }
+    .region-item.checked { border-color: var(--teal); background: #f0fdfa; }
+    .region-item input { margin-top: 2px; accent-color: var(--teal); }
 
     .url-box {
       display: flex; align-items: center; gap: 8px;
@@ -213,9 +325,8 @@
 
     .diff-list {
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 10px 14px; font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 12.5px; margin: 10px 0; max-height: 200px; overflow: auto;
-      white-space: pre-wrap;
+      padding: 10px 14px; font-size: 13px; margin: 10px 0; max-height: 220px; overflow: auto;
+      white-space: pre-wrap; line-height: 1.6;
     }
     details {
       margin-top: 12px; background: var(--surface-2); border: 1px solid var(--border);
@@ -237,31 +348,31 @@
       padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px;
       background: var(--surface-2); margin-bottom: 10px;
     }
-    .ann-item.expired {
-      opacity: 0.65;
-    }
+    .ann-item.expired { opacity: 0.65; }
     .ann-title { font-weight: 700; font-size: 14.5px; margin-bottom: 3px; }
-    .ann-body { font-size: 13.5px; color: #475569; margin-bottom: 6px; }
+    .ann-body { font-size: 13.5px; color: #475569; margin-bottom: 8px; }
+    .ann-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .chip {
-      display: inline-block; padding: 2px 8px; border-radius: 6px;
-      font-size: 12px; font-weight: 700; margin: 2px 4px 2px 0;
+      display: inline-block; padding: 3px 9px; border-radius: 7px;
+      font-size: 12.5px; font-weight: 700; margin: 2px 4px 2px 0;
     }
     .chip-m { background: #e2e8f0; color: #1e293b; }
     .chip-s { background: #dbeafe; color: #1d4ed8; }
     .chip-b { background: #fef08a; color: #854d0e; }
     .chip-t { background: #cffafe; color: #155e75; }
     .chip-g { background: #fce7f3; color: #9d174d; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; align-items: center; font-size: 12.5px; color: var(--muted); }
   </style>
 </head>
 <body>
 
-  <!-- 1. LOGIN GATE (only thing visible when unauthenticated or unauthorized) -->
+  <!-- 1. LOGIN GATE -->
   <div id="gate-view" class="gate-wrap">
     <div class="gate-card">
       <img class="gate-logo" src="/logo.png" alt="Logo EkoTarnowo" />
       <div><span class="pill pill-teal">Dostęp tylko dla administratora</span></div>
       <h1>EkoTarnowo Admin</h1>
-      <p>Portal zarządzania harmonogramem odbioru odpadów OTA oraz komunikatami dla mieszkańców Gminy Tarnowo Podgórne.</p>
+      <p>Prosty panel zarządzania harmonogramem odbioru odpadów i komunikatami dla mieszkańców Gminy Tarnowo Podgórne.</p>
 
       <button class="btn btn-full" id="login-btn" type="button">Zaloguj przez Google</button>
 
@@ -291,46 +402,46 @@
           <img src="/logo.png" alt="Logo EkoTarnowo" />
           <div>
             <div class="brand-title">EkoTarnowo · Panel Administratora</div>
-            <div class="brand-sub">Gmina Tarnowo Podgórne · Zarządzanie OTA</div>
+            <div class="brand-sub">Gmina Tarnowo Podgórne · Harmonogram i komunikaty</div>
           </div>
         </div>
         <div class="topbar-right">
-          <span class="pill pill-teal" id="top-ver">v–</span>
+          <span class="pill pill-teal" id="top-ver">Harmonogram –</span>
           <span class="pill" id="top-email">–</span>
-          <button class="btn btn-sec" id="logout-btn" type="button" style="padding: 6px 12px; font-size: 13px;">Wyloguj</button>
+          <button class="btn btn-sec btn-sm" id="logout-btn" type="button">Wyloguj</button>
         </div>
       </div>
     </header>
 
     <nav class="nav-bar">
       <div class="nav-inner">
-        <button class="tab-btn active" data-tab="overview">Przegląd</button>
-        <button class="tab-btn" data-tab="converter">Konwerter PDF / HTML → JSON</button>
+        <button class="tab-btn active" data-tab="overview">Start</button>
+        <button class="tab-btn" data-tab="converter">Aktualizuj harmonogram</button>
         <button class="tab-btn" data-tab="announcements">Komunikaty</button>
-        <button class="tab-btn" data-tab="inspector">Podgląd stref</button>
-        <button class="tab-btn" data-tab="history">Historia publikacji</button>
+        <button class="tab-btn" data-tab="inspector">Sprawdź terminy</button>
+        <button class="tab-btn" data-tab="history">Historia</button>
       </div>
     </nav>
 
     <main class="main">
 
-      <!-- TAB 1: OVERVIEW -->
+      <!-- TAB 1: START -->
       <section id="tab-overview">
         <div class="kpi-grid">
           <div class="kpi">
-            <div class="k">Aktywna wersja</div>
+            <div class="k">Aktualny harmonogram</div>
             <div class="v" id="k-ver">–</div>
             <div class="s" id="k-year">Rok –</div>
           </div>
           <div class="kpi">
-            <div class="k">Źródło danych</div>
+            <div class="k">Ostatnia aktualizacja</div>
             <div class="v" id="k-src">–</div>
             <div class="s" id="k-pub">–</div>
           </div>
           <div class="kpi">
-            <div class="k">Strefy / miejscowości</div>
+            <div class="k">Miejscowości i rejony</div>
             <div class="v" id="k-loc">–</div>
-            <div class="s">T1 / T2 / T3</div>
+            <div class="s">obsługiwane w gminie</div>
           </div>
           <div class="kpi">
             <div class="k">Aktywne komunikaty</div>
@@ -338,9 +449,9 @@
             <div class="s" id="k-ann-sub">widoczne w aplikacji</div>
           </div>
           <div class="kpi">
-            <div class="k">Powiadomienia push</div>
+            <div class="k">Powiadomienia w telefonach</div>
             <div class="v" id="k-fcm">–</div>
-            <div class="s" id="k-fcm-sub">FCM</div>
+            <div class="s" id="k-fcm-sub">wysyłka natychmiastowa</div>
           </div>
         </div>
 
@@ -348,125 +459,166 @@
         <div id="overview-status" class="alert hidden" style="margin-top:0; margin-bottom:18px;"></div>
 
         <div class="card">
-          <h2>Publiczny endpoint dla aplikacji mobilnej</h2>
-          <p class="card-sub">Aplikacja Flutter EkoTarnowo pobiera ten adres automatycznie w tle (co 12h) oraz na żądanie użytkownika.</p>
-          <div class="url-box">
-            <code id="ota-url">.../schedule.json</code>
-            <button class="btn btn-sec" id="copy-ota-btn" type="button">Kopiuj</button>
+          <h2>Co chcesz teraz zrobić?</h2>
+          <p class="card-sub">Wszystkie zmiany zapisane w tym panelu trafiają automatycznie do aplikacji EkoTarnowo na telefonach mieszkańców.</p>
+          <div class="quick-grid">
+            <button class="quick-tile" id="goto-converter-btn" type="button">
+              <div class="qt-title">Wgraj nowy harmonogram</div>
+              <div class="qt-desc">Wczytaj plik PDF lub HTML z tp-kom.pl, sprawdź zmiany i opublikuj dla mieszkańców.</div>
+            </button>
+            <button class="quick-tile" id="goto-announcements-btn" type="button">
+              <div class="qt-title">Wyślij komunikat</div>
+              <div class="qt-desc">Poinformuj całą gminę lub tylko wybrane miejscowości o zmianie terminu albo awarii.</div>
+            </button>
+            <button class="quick-tile" id="goto-inspector-btn" type="button">
+              <div class="qt-title">Sprawdź terminy odbioru</div>
+              <div class="qt-desc">Podejrzyj dokładny kalendarz dla dowolnej miejscowości lub rejonu.</div>
+            </button>
           </div>
           <div class="actions">
-            <button class="btn" id="goto-converter-btn" type="button">Aktualizuj harmonogram (PDF / HTML → JSON)</button>
-            <a class="btn btn-sec" href="/schedule.json" target="_blank" rel="noopener">Otwórz schedule.json</a>
-            <button class="btn btn-sec" id="download-live-btn" type="button">Pobierz kopię JSON</button>
-            <button class="btn btn-sec" id="refresh-all-btn" type="button">Odśwież dane</button>
+            <button class="btn btn-sec" id="refresh-all-btn" type="button">Odśwież status</button>
           </div>
         </div>
 
         <div class="card">
-          <h2>Aktywne źródło TP-KOM</h2>
-          <p class="card-sub">Ostatni adres PDF / HTML użyty do wygenerowania aktualnego harmonogramu:</p>
-          <div class="url-box">
-            <code id="live-source-url">–</code>
-          </div>
+          <details style="margin-top: 0; background: transparent; border: 0; padding: 0;">
+            <summary>Informacje techniczne (dla zaawansowanych)</summary>
+            <div style="margin-top: 12px;">
+              <label style="margin-top: 0;">Adres pliku harmonogramu dla aplikacji mobilnej</label>
+              <div class="url-box">
+                <code id="ota-url">.../schedule.json</code>
+                <button class="btn btn-sec btn-sm" id="copy-ota-btn" type="button">Kopiuj</button>
+              </div>
+              <label>Ostatni link źródłowy TP-KOM</label>
+              <div class="url-box">
+                <code id="live-source-url">–</code>
+              </div>
+              <div class="actions">
+                <a class="btn btn-sec btn-sm" href="/schedule.json" target="_blank" rel="noopener">Otwórz plik danych</a>
+                <button class="btn btn-sec btn-sm" id="download-live-btn" type="button">Pobierz kopię zapasową (JSON)</button>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 
-      <!-- TAB 2: CONVERTER -->
+      <!-- TAB 2: UPDATE SCHEDULE -->
       <section id="tab-converter" class="hidden">
         <div class="card">
-          <h2>Konwerter PDF / HTML TP-KOM → schedule.json</h2>
-          <p class="card-sub">Wgraj pobrany plik <strong>PDF</strong> lub <strong>HTML</strong> z dysku (zalecane, bo serwer <strong>tp-kom.pl</strong> potrafi blokować pobieranie z serwerów w chmurze) albo wklej link ze strony <strong>tp-kom.pl</strong>. Serwer odczyta tabele oraz podświetlenia BIO (żółte) i choinek (niebieskie), sprawdzi daty i przygotuje podgląd.</p>
+          <h2>Krok 1: Wgraj harmonogram TP-KOM</h2>
+          <p class="card-sub">Pobierz plik <strong>PDF</strong> ze strony <strong>tp-kom.pl</strong> i wybierz go poniżej. System automatycznie rozpozna terminy odpadów zmieszanych, segregowanych, BIO (żółte), choinek (niebieskie) oraz gabarytów.</p>
 
-          <div style="margin-bottom: 14px; padding: 14px; border: 1.5px dashed #cbd5e1; border-radius: 12px; background: var(--surface-2);">
-            <label for="tpkom-file" style="margin-top: 0;">Wgraj plik PDF lub HTML z dysku (zalecane)</label>
-            <input id="tpkom-file" type="file" accept=".pdf,.html,.htm,application/pdf,text/html" style="font-size: 13.5px;" />
+          <div class="upload-box" id="upload-box">
+            <label for="tpkom-file" style="margin-top: 0;">Plik PDF lub HTML z dysku (zalecane)</label>
+            <input id="tpkom-file" type="file" accept=".pdf,.html,.htm,application/pdf,text/html" style="font-size: 14px;" />
             <div class="helper" id="tpkom-file-info">
-              Wybierz plik <code>.pdf</code> lub <code>.html</code> pobrany ze strony <code>tp-kom.pl</code>.
-              <button class="link-btn hidden" id="clear-file-btn" type="button">Wyczyść wybrany plik</button>
+              Wybierz pobrany plik z komputera lub telefonu.
+              <button class="link-btn hidden" id="clear-file-btn" type="button">Wyczyść wybór</button>
             </div>
           </div>
 
-          <div class="row-2">
-            <div>
-              <label for="tpkom-url">Link do PDF lub HTML harmonogramu TP-KOM (opcjonalnie przy wgraniu pliku)</label>
-              <input
-                id="tpkom-url"
-                type="url"
-                placeholder="https://www.tp-kom.pl/wp-content/uploads/2026/12/NIERUCHOMOSCI-ZAMIESZKALE-Harmonogram-...pdf"
-              />
-              <div class="helper">
-                Dozwolone wyłącznie linki <code>.pdf</code> lub <code>.html</code> z domeny <code>tp-kom.pl</code>.
-                <button class="link-btn" id="fill-current-url" type="button">Wklej aktualny link źródłowy</button>
+          <details>
+            <summary>Opcje dodatkowe (link z tp-kom.pl lub własny numer wersji)</summary>
+            <div class="row-2" style="margin-top: 8px;">
+              <div>
+                <label for="tpkom-url" style="margin-top: 4px;">Link ze strony tp-kom.pl (opcjonalnie)</label>
+                <input
+                  id="tpkom-url"
+                  type="url"
+                  placeholder="https://www.tp-kom.pl/wp-content/uploads/..."
+                />
+                <div class="helper">
+                  Jeśli nie wgrywasz pliku z dysku, możesz wkleić link z <code>tp-kom.pl</code>.
+                  <button class="link-btn" id="fill-current-url" type="button">Wklej obecny link</button>
+                </div>
+              </div>
+              <div>
+                <label for="version-override" style="margin-top: 4px;">Numer wersji (opcjonalnie)</label>
+                <input id="version-override" type="text" placeholder="automatycznie (np. 2027.1)" />
+                <div class="helper">Zostaw puste, aby nadać automatycznie.</div>
               </div>
             </div>
-            <div>
-              <label for="version-override">Wersja (opcjonalnie)</label>
-              <input id="version-override" type="text" placeholder="auto (np. 2027.1)" />
-              <div class="helper">Puste = automatyczne podbicie.</div>
-            </div>
-          </div>
+          </details>
 
           <div class="actions">
-            <button class="btn" id="convert-btn" type="button">Konwertuj PDF / HTML → JSON</button>
+            <button class="btn" id="convert-btn" type="button">Wczytaj i sprawdź harmonogram</button>
           </div>
 
           <div id="convert-status" class="alert hidden"></div>
         </div>
 
         <div id="preview-card" class="card hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
             <div>
-              <h2 style="margin-bottom:2px;">Podgląd nowego schedule.json</h2>
+              <h2 style="margin-bottom:2px;">Krok 2: Podgląd przed publikacją</h2>
               <p class="card-sub" id="preview-meta" style="margin:0;"></p>
             </div>
-            <span class="pill pill-ok" id="preview-badge">Walidacja OK</span>
+            <span class="pill pill-ok" id="preview-badge">Wszystko poprawne</span>
           </div>
 
           <div class="kpi-grid" style="margin-bottom:12px;">
-            <div class="kpi"><div class="k">Nowa wersja</div><div class="v" id="p-ver">–</div></div>
-            <div class="kpi"><div class="k">Zmieszane (T1)</div><div class="v" id="p-t1">–</div></div>
-            <div class="kpi"><div class="k">Segregowane / BIO</div><div class="v" id="p-t2">–</div></div>
-            <div class="kpi"><div class="k">Choinki / Gabaryty</div><div class="v" id="p-t3">–</div></div>
+            <div class="kpi"><div class="k">Nowa wersja</div><div class="v" id="p-ver">–</div><div class="s" id="p-year">–</div></div>
+            <div class="kpi"><div class="k">Odpady zmieszane</div><div class="v" id="p-t1">–</div><div class="s" id="p-t1-sub">–</div></div>
+            <div class="kpi"><div class="k">Segregowane i BIO</div><div class="v" id="p-t2">–</div><div class="s" id="p-t2-sub">–</div></div>
+            <div class="kpi"><div class="k">Choinki i gabaryty</div><div class="v" id="p-t3">–</div><div class="s" id="p-t3-sub">–</div></div>
           </div>
 
           <div id="preview-warnings" class="alert alert-warn hidden"></div>
           <div id="preview-errors" class="alert alert-err hidden"></div>
 
-          <div style="margin-top: 12px;">
-            <strong style="font-size: 13.5px;" id="diff-heading">Porównanie z aktualną wersją</strong>
+          <div style="margin-top: 14px;">
+            <strong style="font-size: 14px;" id="diff-heading">Porównanie z obecnym harmonogramem</strong>
             <div id="diff-list" class="diff-list hidden"></div>
           </div>
 
           <details>
-            <summary>Dołącz komunikat dla mieszkańców przy tej publikacji (opcjonalnie)</summary>
+            <summary>Dołącz komunikat dla mieszkańców przy publikacji (opcjonalnie)</summary>
             <label for="pub-ann-title">Tytuł komunikatu</label>
-            <input id="pub-ann-title" type="text" maxlength="120" placeholder="np. Nowy harmonogram na 2027 rok" />
+            <input id="pub-ann-title" type="text" maxlength="120" placeholder="np. Nowy harmonogram odbioru odpadów na 2027 rok" />
             <label for="pub-ann-body">Treść komunikatu</label>
-            <textarea id="pub-ann-body" rows="2" maxlength="500" placeholder="np. Zaktualizowano terminy odbioru odpadów według nowego wykazu TP-KOM."></textarea>
+            <textarea id="pub-ann-body" rows="2" maxlength="500" placeholder="np. Zaktualizowaliśmy terminy odbioru odpadów zgodnie z nowym wykazem TP-KOM."></textarea>
             <div class="row-eq">
               <div>
-                <label for="pub-ann-severity">Priorytet</label>
+                <label for="pub-ann-severity">Ważność komunikatu</label>
                 <select id="pub-ann-severity">
-                  <option value="info">Informacja</option>
-                  <option value="warning">Uwaga / zmiana</option>
-                  <option value="urgent">Pilne</option>
+                  <option value="info">Informacja (niebieski)</option>
+                  <option value="warning">Uwaga / zmiana terminu (żółty)</option>
+                  <option value="urgent">Pilne (czerwony)</option>
                 </select>
               </div>
               <div>
-                <label for="pub-ann-expires">Wygasa (opcjonalnie)</label>
+                <label for="pub-ann-expires">Ukryj po dacie (opcjonalnie)</label>
                 <input id="pub-ann-expires" type="date" />
               </div>
             </div>
+            <label>Kto ma otrzymać ten komunikat?</label>
+            <div class="scope-toggle" id="pub-scope-toggle">
+              <label class="scope-opt selected" data-scope="all">
+                <input type="radio" name="pub-ann-scope" value="all" checked />
+                <div>
+                  <div class="scope-opt-title">Wszyscy mieszkańcy gminy</div>
+                  <div class="scope-opt-sub">Komunikat zobaczą wszyscy użytkownicy aplikacji.</div>
+                </div>
+              </label>
+              <label class="scope-opt" data-scope="selected">
+                <input type="radio" name="pub-ann-scope" value="selected" />
+                <div>
+                  <div class="scope-opt-title">Tylko wybrane rejony</div>
+                  <div class="scope-opt-sub">Wybierz konkretne miejscowości lub strefy.</div>
+                </div>
+              </label>
+            </div>
+            <div id="pub-region-picker" class="region-picker hidden"></div>
           </details>
 
           <details>
-            <summary>Podgląd surowego JSONa</summary>
+            <summary>Podgląd techniczny (surowy plik JSON)</summary>
             <pre id="json-preview"></pre>
           </details>
 
           <div class="actions" style="margin-top: 16px;">
-            <button class="btn btn-publish" id="publish-btn" type="button">Opublikuj dla wszystkich aplikacji</button>
-            <button class="btn btn-sec" id="download-preview-btn" type="button">Pobierz schedule.json</button>
+            <button class="btn btn-publish" id="publish-btn" type="button">Opublikuj nowy harmonogram</button>
+            <button class="btn btn-sec" id="download-preview-btn" type="button">Pobierz plik kopii (JSON)</button>
           </div>
           <div id="publish-status" class="alert hidden"></div>
         </div>
@@ -475,66 +627,94 @@
       <!-- TAB 3: ANNOUNCEMENTS -->
       <section id="tab-announcements" class="hidden">
         <div class="card">
-          <h2>Dodaj komunikat dla mieszkańców</h2>
-          <p class="card-sub">Komunikat pojawi się na ekranie głównym aplikacji EkoTarnowo bez konieczności ponownego konwertowania harmonogramu (numer wersji harmonogramu pozostaje bez zmian; aktualizowana jest data <code>updatedAt</code> oraz wysyłany jest push FCM).</p>
+          <h2>Wyślij komunikat do mieszkańców</h2>
+          <p class="card-sub">Komunikat od razu wyświetli się na ekranie głównym aplikacji oraz zostanie wysłany jako powiadomienie na telefony wybranych odbiorców.</p>
+
+          <label>Do kogo wysłać komunikat?</label>
+          <div class="scope-toggle" id="new-scope-toggle">
+            <label class="scope-opt selected" data-scope="all">
+              <input type="radio" name="new-ann-scope" value="all" checked />
+              <div>
+                <div class="scope-opt-title">Wszyscy mieszkańcy gminy</div>
+                <div class="scope-opt-sub">Otrzymają go wszystkie osoby korzystające z aplikacji.</div>
+              </div>
+            </label>
+            <label class="scope-opt" data-scope="selected">
+              <input type="radio" name="new-ann-scope" value="selected" />
+              <div>
+                <div class="scope-opt-title">Tylko wybrane rejony / miejscowości</div>
+                <div class="scope-opt-sub">Komunikat i powiadomienie trafią tylko do wybranych rejonów.</div>
+              </div>
+            </label>
+          </div>
+          <div id="new-region-picker" class="region-picker hidden"></div>
 
           <label for="new-ann-title">Tytuł</label>
-          <input id="new-ann-title" type="text" maxlength="120" placeholder="np. Zmiana terminu odbioru – Boże Ciało" />
+          <input id="new-ann-title" type="text" maxlength="120" placeholder="np. Zmiana terminu odbioru – awaria śmieciarki" />
           <label for="new-ann-body">Treść komunikatu</label>
-          <textarea id="new-ann-body" rows="3" maxlength="500" placeholder="np. Odbiór odpadów z czwartku zostaje przeniesiony na piątek."></textarea>
+          <textarea id="new-ann-body" rows="3" maxlength="500" placeholder="np. Odbiór odpadów zmieszanych w Baranowie zostaje przesunięty z czwartku na piątek rano."></textarea>
           <div class="row-eq">
             <div>
-              <label for="new-ann-severity">Priorytet</label>
+              <label for="new-ann-severity">Ważność komunikatu</label>
               <select id="new-ann-severity">
-                <option value="info">Informacja</option>
-                <option value="warning">Uwaga / zmiana terminu</option>
-                <option value="urgent">Pilne</option>
+                <option value="info">Informacja (niebieski)</option>
+                <option value="warning">Uwaga / zmiana terminu (żółty)</option>
+                <option value="urgent">Pilne (czerwony)</option>
               </select>
             </div>
             <div>
-              <label for="new-ann-expires">Data wygaśnięcia (opcjonalnie)</label>
+              <label for="new-ann-expires">Ukryj automatycznie po dacie (opcjonalnie)</label>
               <input id="new-ann-expires" type="date" />
             </div>
           </div>
           <div class="actions">
-            <button class="btn btn-publish" id="add-ann-btn" type="button">Opublikuj komunikat</button>
+            <button class="btn btn-publish" id="add-ann-btn" type="button">Opublikuj i wyślij komunikat</button>
           </div>
           <div id="ann-status" class="alert hidden"></div>
         </div>
 
         <div class="card">
-          <h2>Aktywne komunikaty</h2>
+          <h2>Opublikowane komunikaty</h2>
           <div id="ann-list"></div>
         </div>
       </section>
 
-      <!-- TAB 4: SCHEDULE INSPECTOR -->
+      <!-- TAB 4: INSPECTOR -->
       <section id="tab-inspector" class="hidden">
         <div class="card">
-          <h2>Podgląd stref i terminów (live)</h2>
-          <p class="card-sub">Sprawdź, dokładnie jakie daty widzą mieszkańcy wybranej miejscowości w aktualnie opublikowanym <code>schedule.json</code>.</p>
+          <h2>Sprawdź terminy odbioru w aplikacji</h2>
+          <p class="card-sub">Wybierz miejscowość lub rejon, aby zobaczyć dokładnie te same terminy, które widzą mieszkańcy w aplikacji EkoTarnowo.</p>
 
-          <label for="loc-select">Wybierz miejscowość / strefę</label>
+          <label for="loc-select">Miejscowość / rejon</label>
           <select id="loc-select"></select>
 
-          <div id="loc-meta" class="helper" style="margin: 10px 0 14px;"></div>
+          <div id="loc-note" class="helper" style="margin: 8px 0 6px;"></div>
+
+          <div class="legend">
+            <span>Legenda:</span>
+            <span class="chip chip-m">Zmieszane</span>
+            <span class="chip chip-s">Segregowane</span>
+            <span class="chip chip-b">Segregowane + BIO</span>
+            <span class="chip chip-t">Choinki</span>
+            <span class="chip chip-g">Gabaryty</span>
+          </div>
 
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Miesiąc</th>
-                  <th>Zmieszane (T1)</th>
-                  <th>Segregowane / BIO / Choinki (T2)</th>
+                  <th>Odpady zmieszane</th>
+                  <th>Segregowane, BIO i choinki</th>
                 </tr>
               </thead>
               <tbody id="loc-months-body"></tbody>
             </table>
           </div>
 
-          <div style="margin-top: 16px;">
-            <strong style="font-size: 13.5px;">Odpady wielkogabarytowe (T3):</strong>
-            <div id="loc-bulky" style="margin-top: 6px;"></div>
+          <div style="margin-top: 18px;">
+            <strong style="font-size: 14px;">Odpady wielkogabarytowe (gabaryty):</strong>
+            <div id="loc-bulky" style="margin-top: 8px;"></div>
           </div>
         </div>
       </section>
@@ -542,17 +722,17 @@
       <!-- TAB 5: HISTORY -->
       <section id="tab-history" class="hidden">
         <div class="card">
-          <h2>Historia publikacji (Firestore)</h2>
-          <p class="card-sub">Ostatnie 20 opublikowanych zmian w bazie <code>ekotarnowo-db</code>.</p>
+          <h2>Historia ostatnich zmian</h2>
+          <p class="card-sub">Lista ostatnich 20 publikacji harmonogramu oraz komunikatów.</p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Wersja</th>
                   <th>Rok</th>
-                  <th>Akcja</th>
-                  <th>Zmiany dat</th>
-                  <th>Data publikacji</th>
+                  <th>Co zrobiono</th>
+                  <th>Zmiany terminów</th>
+                  <th>Data</th>
                   <th>Administrator</th>
                 </tr>
               </thead>
@@ -579,8 +759,11 @@
       'Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec',
       'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'
     ];
+    const MONTH_GENITIVE = [
+      'stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca',
+      'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'
+    ];
 
-    // Normalize 127.0.0.1 to localhost for Firebase Auth authorized domains
     const standaloneUrl = new URL(window.location.href);
     if (standaloneUrl.hostname === '127.0.0.1') {
       standaloneUrl.hostname = 'localhost';
@@ -633,6 +816,14 @@
       });
     }
 
+    function formatPolishIsoDate(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(iso || '');
+      const day = parseInt(m[3], 10);
+      const mon = parseInt(m[2], 10) - 1;
+      return `${day} ${MONTH_GENITIVE[mon] || m[2]} ${m[1]}`;
+    }
+
     function showAlert(id, type, text) {
       const el = document.getElementById(id);
       el.className = `alert alert-${type}`;
@@ -655,6 +846,151 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
     document.getElementById('goto-converter-btn').addEventListener('click', () => switchTab('converter'));
+    document.getElementById('goto-announcements-btn').addEventListener('click', () => switchTab('announcements'));
+    document.getElementById('goto-inspector-btn').addEventListener('click', () => switchTab('inspector'));
+
+    // Reusable Region Picker controller (used in both Announcements tab and Publish modal)
+    function createRegionPicker(prefix) {
+      const toggleEl = document.getElementById(`${prefix}-scope-toggle`);
+      const pickerEl = document.getElementById(`${prefix}-region-picker`);
+      const radioName = `${prefix}-ann-scope`;
+      const selectedIds = new Set();
+      let locations = [];
+
+      function getScope() {
+        const checked = document.querySelector(`input[name="${radioName}"]:checked`);
+        return checked ? checked.value : 'all';
+      }
+
+      function updateToggleStyles() {
+        const scope = getScope();
+        toggleEl.querySelectorAll('.scope-opt').forEach((lbl) => {
+          lbl.classList.toggle('selected', lbl.dataset.scope === scope);
+        });
+        pickerEl.classList.toggle('hidden', scope !== 'selected');
+      }
+
+      toggleEl.addEventListener('change', updateToggleStyles);
+
+      function render(locs) {
+        locations = locs || [];
+        // Drop any stale IDs no longer in dataset
+        const valid = new Set(locations.map((l) => l.id));
+        for (const id of [...selectedIds]) {
+          if (!valid.has(id)) selectedIds.delete(id);
+        }
+
+        pickerEl.innerHTML = '';
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.placeholder = 'Szukaj miejscowości lub rejonu (np. Baranowo, Lusowo)...';
+
+        const toolbar = document.createElement('div');
+        toolbar.className = 'region-toolbar';
+
+        const countBadge = document.createElement('span');
+        countBadge.className = 'pill pill-teal';
+
+        const quickGroups = [
+          { label: 'Całe Tarnowo Podgórne', match: (l) => l.id.startsWith('tp-') },
+          { label: 'Całe Baranowo', match: (l) => l.id.startsWith('baranowo') },
+          { label: 'Całe Przeźmierowo', match: (l) => l.id.startsWith('przezmierowo') },
+        ];
+
+        const grid = document.createElement('div');
+        grid.className = 'region-grid';
+
+        function syncCountAndItems() {
+          countBadge.textContent =
+            selectedIds.size === 0
+              ? 'Nie wybrano rejonu'
+              : `Wybrano: ${selectedIds.size}`;
+          grid.querySelectorAll('.region-item').forEach((lbl) => {
+            const id = lbl.dataset.locId;
+            const cb = lbl.querySelector('input');
+            const isChecked = selectedIds.has(id);
+            cb.checked = isChecked;
+            lbl.classList.toggle('checked', isChecked);
+          });
+        }
+
+        for (const grp of quickGroups) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-sec btn-sm';
+          btn.textContent = `+ ${grp.label}`;
+          btn.addEventListener('click', () => {
+            locations.filter(grp.match).forEach((l) => selectedIds.add(l.id));
+            syncCountAndItems();
+          });
+          toolbar.appendChild(btn);
+        }
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'btn btn-sec btn-sm';
+        clearBtn.textContent = 'Wyczyść';
+        clearBtn.addEventListener('click', () => {
+          selectedIds.clear();
+          syncCountAndItems();
+        });
+        toolbar.append(clearBtn, countBadge);
+
+        for (const loc of locations) {
+          const lbl = document.createElement('label');
+          lbl.className = 'region-item';
+          lbl.dataset.locId = loc.id;
+          lbl.dataset.search = `${loc.name} ${loc.shortName || ''} ${loc.keywords || ''}`.toLowerCase();
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = loc.id;
+          cb.checked = selectedIds.has(loc.id);
+          cb.addEventListener('change', () => {
+            if (cb.checked) selectedIds.add(loc.id);
+            else selectedIds.delete(loc.id);
+            syncCountAndItems();
+          });
+
+          const text = document.createElement('span');
+          text.textContent = loc.shortName || loc.name;
+          text.title = loc.name;
+
+          lbl.append(cb, text);
+          grid.appendChild(lbl);
+        }
+
+        search.addEventListener('input', () => {
+          const q = search.value.trim().toLowerCase();
+          grid.querySelectorAll('.region-item').forEach((lbl) => {
+            const matches = !q || lbl.dataset.search.includes(q);
+            lbl.classList.toggle('hidden', !matches);
+          });
+        });
+
+        pickerEl.append(search, toolbar, grid);
+        syncCountAndItems();
+        updateToggleStyles();
+      }
+
+      function reset() {
+        selectedIds.clear();
+        const allRadio = document.querySelector(`input[name="${radioName}"][value="all"]`);
+        if (allRadio) allRadio.checked = true;
+        updateToggleStyles();
+        if (locations.length) render(locations);
+      }
+
+      return {
+        render,
+        reset,
+        getScope,
+        getSelectedIds: () => [...selectedIds],
+      };
+    }
+
+    const newRegionPicker = createRegionPicker('new');
+    const pubRegionPicker = createRegionPicker('pub');
 
     async function apiFetch(url, options = {}) {
       if (!currentUser) throw new Error('Brak aktywnej sesji logowania.');
@@ -681,17 +1017,25 @@
       renderDashboard(data);
     }
 
+    function formatLocationNames(ids, locations) {
+      if (!Array.isArray(ids) || ids.length === 0) return null;
+      const map = new Map((locations || []).map((l) => [l.id, l.shortName || l.name]));
+      const names = ids.map((id) => map.get(id) || id);
+      if (names.length <= 3) return names.join(', ');
+      return `${names.slice(0, 3).join(', ')} (+${names.length - 3} więcej)`;
+    }
+
     function renderDashboard(data) {
       const ds = data.dataset;
-      document.getElementById('top-ver').textContent = `v${ds.version}`;
+      document.getElementById('top-ver').textContent = `Harmonogram ${ds.version}`;
       document.getElementById('top-email').textContent = data.adminEmail;
 
       document.getElementById('k-ver').textContent = ds.version;
       document.getElementById('k-year').textContent = `Rok ${ds.year}`;
-      document.getElementById('k-src').textContent = data.storage === 'firestore' ? 'Hostowany JSON' : 'Kopia zapasowa';
+      document.getElementById('k-src').textContent = data.storage === 'firestore' ? 'Opublikowany' : 'Wersja startowa';
       document.getElementById('k-pub').textContent = data.publishedAt
-        ? `Firestore · ${formatDateTime(data.publishedAt)}`
-        : 'Domyślny plik startowy';
+        ? formatDateTime(data.publishedAt)
+        : 'Domyślny harmonogram';
       document.getElementById('k-loc').textContent = ds.locations.length;
 
       const allAnns = ds.announcements || [];
@@ -701,31 +1045,31 @@
       document.getElementById('k-ann-sub').textContent =
         expiredCount > 0 ? `widoczne w aplikacji (${expiredCount} wygasłe)` : 'widoczne w aplikacji';
 
-      document.getElementById('k-fcm').textContent = data.fcmConfigured ? 'Aktywne' : 'Brak';
-      document.getElementById('k-fcm-sub').textContent = data.fcmProject
-        ? `FCM · ${data.fcmProject}`
-        : data.fcmConfigured
-          ? 'FCM skonfigurowane'
-          : 'Push nie będzie wysyłany';
+      document.getElementById('k-fcm').textContent = data.fcmConfigured ? 'Włączone' : 'Wyłączone';
+      document.getElementById('k-fcm-sub').textContent = data.fcmConfigured
+        ? 'Wysyłka natychmiastowa'
+        : 'Powiadomienia push nieaktywne';
 
       if (data.firebaseInitError) {
-        showAlert('init-warning', 'warn', `Ostrzeżenie inicjalizacji Firebase: ${data.firebaseInitError}`);
+        showAlert('init-warning', 'warn', `Uwaga techniczna: ${data.firebaseInitError}`);
       } else {
         hideEl('init-warning');
       }
 
       document.getElementById('live-source-url').textContent = ds.sourceUrl || '–';
 
-      renderAnnouncements(allAnns);
+      newRegionPicker.render(ds.locations);
+      pubRegionPicker.render(ds.locations);
+      renderAnnouncements(allAnns, ds.locations);
       renderLocationSelector(ds);
       renderHistory(data.history || []);
     }
 
-    function renderAnnouncements(list) {
+    function renderAnnouncements(list, locations) {
       const container = document.getElementById('ann-list');
       container.innerHTML = '';
       if (!list.length) {
-        container.innerHTML = '<p class="helper">Brak aktywnych komunikatów.</p>';
+        container.innerHTML = '<p class="helper">Brak opublikowanych komunikatów.</p>';
         return;
       }
       const sevMap = {
@@ -747,22 +1091,35 @@
         body.className = 'ann-body';
         body.textContent = ann.body;
         const meta = document.createElement('div');
+        meta.className = 'ann-meta';
+
         const badge = document.createElement('span');
         badge.className = `pill ${sevClass}`;
         badge.textContent = sevLabel;
         meta.appendChild(badge);
+
+        const targetLabel = formatLocationNames(ann.targetLocationIds, locations);
+        const scopeBadge = document.createElement('span');
+        if (targetLabel) {
+          scopeBadge.className = 'pill pill-info';
+          scopeBadge.textContent = `Rejony: ${targetLabel}`;
+        } else {
+          scopeBadge.className = 'pill';
+          scopeBadge.textContent = 'Wszyscy mieszkańcy';
+        }
+        meta.appendChild(scopeBadge);
+
         if (expired) {
           const expBadge = document.createElement('span');
           expBadge.className = 'pill';
-          expBadge.style.marginLeft = '6px';
           expBadge.textContent = 'Wygasł';
           meta.appendChild(expBadge);
         }
         if (ann.expiresAt) {
           const exp = document.createElement('span');
           exp.className = 'helper';
-          exp.style.marginLeft = '8px';
-          exp.textContent = `Wygasa: ${ann.expiresAt}`;
+          exp.style.margin = '0';
+          exp.textContent = `Do: ${formatPolishIsoDate(ann.expiresAt)}`;
           meta.appendChild(exp);
         }
         left.append(title, body, meta);
@@ -785,7 +1142,7 @@
       for (const loc of ds.locations) {
         const opt = document.createElement('option');
         opt.value = loc.id;
-        opt.textContent = `${loc.name} (${loc.t1Key}${loc.t2Key ? ' / ' + loc.t2Key : ''})`;
+        opt.textContent = loc.name;
         select.appendChild(opt);
       }
       if (prev && ds.locations.some((l) => l.id === prev)) {
@@ -797,8 +1154,9 @@
     function renderLocationSchedule(ds, locId) {
       const loc = ds.locations.find((l) => l.id === locId);
       if (!loc) return;
-      document.getElementById('loc-meta').textContent =
-        `Klucze: T1=${loc.t1Key}, T2=${loc.t2Key || 'brak'}, T3=${(loc.t3Keys || []).join(', ') || 'brak'}${loc.note ? ' · ' + loc.note : ''}`;
+
+      const noteEl = document.getElementById('loc-note');
+      noteEl.textContent = loc.note ? loc.note : '';
 
       const tbody = document.getElementById('loc-months-body');
       tbody.innerHTML = '';
@@ -815,29 +1173,45 @@
         tdM.textContent = MONTH_NAMES[m];
 
         const td1 = document.createElement('td');
-        for (const d of (t1[m] || [])) {
-          const c = document.createElement('span');
-          c.className = 'chip chip-m';
-          c.textContent = d;
-          td1.appendChild(c);
+        const m1 = t1[m] || [];
+        if (m1.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'helper';
+          empty.textContent = 'brak terminów';
+          td1.appendChild(empty);
+        } else {
+          for (const d of m1) {
+            const c = document.createElement('span');
+            c.className = 'chip chip-m';
+            c.textContent = d;
+            td1.appendChild(c);
+          }
         }
 
         const td2 = document.createElement('td');
+        const m2 = t2[m] || [];
         const bioSet = new Set(bio[m] || []);
         const treeSet = new Set(trees[m] || []);
-        for (const d of (t2[m] || [])) {
-          const c = document.createElement('span');
-          if (treeSet.has(d)) {
-            c.className = 'chip chip-t';
-            c.textContent = `${d} (choinki)`;
-          } else if (bioSet.has(d)) {
-            c.className = 'chip chip-b';
-            c.textContent = `${d} (BIO)`;
-          } else {
-            c.className = 'chip chip-s';
-            c.textContent = d;
+        if (m2.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'helper';
+          empty.textContent = loc.t2Key ? 'brak terminów' : 'nie dotyczy';
+          td2.appendChild(empty);
+        } else {
+          for (const d of m2) {
+            const c = document.createElement('span');
+            if (treeSet.has(d)) {
+              c.className = 'chip chip-t';
+              c.textContent = `${d} (choinki)`;
+            } else if (bioSet.has(d)) {
+              c.className = 'chip chip-b';
+              c.textContent = `${d} (BIO)`;
+            } else {
+              c.className = 'chip chip-s';
+              c.textContent = d;
+            }
+            td2.appendChild(c);
           }
-          td2.appendChild(c);
         }
 
         tr.append(tdM, td1, td2);
@@ -846,22 +1220,28 @@
 
       const bulkyEl = document.getElementById('loc-bulky');
       bulkyEl.innerHTML = '';
-      for (let i = 0; i < (loc.t3Keys || []).length; i++) {
+      if (!loc.t3Keys || loc.t3Keys.length === 0) {
+        bulkyEl.innerHTML = '<span class="helper">Nie dotyczy tego rejonu.</span>';
+        return;
+      }
+      for (let i = 0; i < loc.t3Keys.length; i++) {
         const key = loc.t3Keys[i];
-        const label = (loc.t3Labels && loc.t3Labels[i]) || key;
+        const label = (loc.t3Labels && loc.t3Labels[i]) || loc.shortName || loc.name;
         const dates = ds.t3Bulky[key] || [];
         const wrap = document.createElement('div');
         wrap.style.marginBottom = '6px';
-        const lbl = document.createElement('span');
-        lbl.style.fontSize = '13px';
-        lbl.style.fontWeight = '600';
-        lbl.style.marginRight = '6px';
-        lbl.textContent = `${label}:`;
-        wrap.appendChild(lbl);
+        if (loc.t3Keys.length > 1) {
+          const lbl = document.createElement('span');
+          lbl.style.fontSize = '13px';
+          lbl.style.fontWeight = '600';
+          lbl.style.marginRight = '6px';
+          lbl.textContent = `${label}:`;
+          wrap.appendChild(lbl);
+        }
         for (const iso of dates) {
           const c = document.createElement('span');
           c.className = 'chip chip-g';
-          c.textContent = iso;
+          c.textContent = formatPolishIsoDate(iso);
           wrap.appendChild(c);
         }
         bulkyEl.appendChild(wrap);
@@ -878,12 +1258,12 @@
       const tbody = document.getElementById('history-body');
       tbody.innerHTML = '';
       if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="helper">Brak zapisanych publikacji w Firestore.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="helper">Brak zapisanych zmian.</td></tr>';
         return;
       }
       const actionLabels = {
-        schedule_publish: 'Publikacja harmonogramu',
-        announcement_added: 'Dodano komunikat',
+        schedule_publish: 'Zaktualizowano harmonogram',
+        announcement_added: 'Wysłano komunikat',
         announcement_removed: 'Usunięto komunikat',
       };
       for (const h of items) {
@@ -891,7 +1271,7 @@
         const cells = [
           h.version || '–',
           h.year || '–',
-          actionLabels[h.action] || h.action || 'Publikacja',
+          actionLabels[h.action] || h.action || 'Zmiana',
           h.totalDateChanges ?? 0,
           formatDateTime(h.publishedAt),
           h.publishedBy || '–',
@@ -933,7 +1313,7 @@
         showAlert('overview-status', 'err', `Nie udało się odświeżyć danych: ${err.message}`);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Odśwież dane';
+        btn.textContent = 'Odśwież status';
       }
     });
     document.getElementById('fill-current-url').addEventListener('click', () => {
@@ -945,6 +1325,7 @@
     // Converter
     const fileInputEl = document.getElementById('tpkom-file');
     const clearFileBtn = document.getElementById('clear-file-btn');
+    const uploadBoxEl = document.getElementById('upload-box');
 
     function readFileAsBase64(file) {
       return new Promise((resolve, reject) => {
@@ -958,10 +1339,12 @@
     fileInputEl.addEventListener('change', () => {
       const f = fileInputEl.files?.[0];
       clearFileBtn.classList.toggle('hidden', !f);
+      uploadBoxEl.classList.toggle('has-file', Boolean(f));
     });
     clearFileBtn.addEventListener('click', () => {
       fileInputEl.value = '';
       clearFileBtn.classList.add('hidden');
+      uploadBoxEl.classList.remove('has-file');
     });
 
     document.getElementById('convert-btn').addEventListener('click', async () => {
@@ -969,7 +1352,7 @@
       const versionOverride = document.getElementById('version-override').value.trim();
       const file = fileInputEl.files?.[0] || null;
       if (!file && !url) {
-        showAlert('convert-status', 'err', 'Wgraj plik PDF/HTML z dysku lub wklej link z tp-kom.pl.');
+        showAlert('convert-status', 'err', 'Wybierz plik PDF/HTML z dysku lub wklej link z tp-kom.pl.');
         return;
       }
       if (file && file.size > 20 * 1024 * 1024) {
@@ -978,7 +1361,7 @@
       }
       const btn = document.getElementById('convert-btn');
       btn.disabled = true;
-      btn.textContent = file ? 'Wysyłanie i konwersja pliku...' : 'Pobieranie i konwersja...';
+      btn.textContent = file ? 'Wczytywanie pliku...' : 'Pobieranie i wczytywanie...';
       hideEl('convert-status');
       hideEl('publish-status');
 
@@ -1000,11 +1383,11 @@
         lastConvertedMeta = { warnings: data.warnings || [], diff: data.diff || null };
         renderPreview(data);
         const fmt = data.sourceType ? data.sourceType.toUpperCase() : 'HTML';
-        const actionVerb = file ? 'Wgrano' : 'Pobrano';
+        const actionVerb = file ? 'Wczytano' : 'Pobrano';
         showAlert(
           'convert-status',
           'ok',
-          `${actionVerb} plik ${fmt} (${(data.fetchedBytes / 1024).toFixed(0)} KB) i przekonwertowano harmonogram na rok ${data.summary.year}.`
+          `${actionVerb} plik ${fmt} (${(data.fetchedBytes / 1024).toFixed(0)} KB). Harmonogram na rok ${data.summary.year} jest gotowy do sprawdzenia poniżej.`
         );
       } catch (err) {
         hideEl('preview-card');
@@ -1013,7 +1396,7 @@
         showAlert('convert-status', 'err', err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Konwertuj PDF / HTML → JSON';
+        btn.textContent = 'Wczytaj i sprawdź harmonogram';
       }
     });
 
@@ -1021,15 +1404,19 @@
       const s = data.summary;
       document.getElementById('preview-card').classList.remove('hidden');
       document.getElementById('preview-meta').textContent =
-        `Rok ${s.year} · Wiersze: T1=${s.t1Rows}, T2=${s.t2Rows}, T3=${s.t3Rows}`;
+        `Rok ${s.year} · Rozpoznano wszystkie główne tabele odbioru odpadów.`;
       document.getElementById('p-ver').textContent = s.version;
-      document.getElementById('p-t1').textContent = `${s.t1Dates} dat`;
-      document.getElementById('p-t2').textContent = `${s.t2Dates} / ${s.bioDates} BIO`;
-      document.getElementById('p-t3').textContent = `${s.treeDates} / ${s.bulkyDates}`;
+      document.getElementById('p-year').textContent = `Rok ${s.year}`;
+      document.getElementById('p-t1').textContent = `${s.t1Dates} terminów`;
+      document.getElementById('p-t1-sub').textContent = `${s.t1Rows} rejonów`;
+      document.getElementById('p-t2').textContent = `${s.t2Dates} terminów`;
+      document.getElementById('p-t2-sub').textContent = `w tym ${s.bioDates} BIO`;
+      document.getElementById('p-t3').textContent = `${s.bulkyDates} gabarytów`;
+      document.getElementById('p-t3-sub').textContent = `oraz ${s.treeDates} terminów choinek`;
 
       const warnEl = document.getElementById('preview-warnings');
       if (data.warnings?.length) {
-        warnEl.textContent = `Ostrzeżenia: ${data.warnings.join(' ')}`;
+        warnEl.textContent = `Uwagi: ${data.warnings.join(' ')}`;
         warnEl.classList.remove('hidden');
       } else {
         warnEl.classList.add('hidden');
@@ -1039,23 +1426,23 @@
       const pubBtn = document.getElementById('publish-btn');
       const badge = document.getElementById('preview-badge');
       if (data.validationErrors?.length) {
-        errEl.textContent = `Błędy walidacji: ${data.validationErrors.join(' ')}`;
+        errEl.textContent = `Wykryto błędy: ${data.validationErrors.join(' ')}`;
         errEl.classList.remove('hidden');
         pubBtn.disabled = true;
         badge.className = 'pill pill-warn';
-        badge.textContent = 'Błędy walidacji';
+        badge.textContent = 'Wymaga poprawki';
       } else {
         errEl.classList.add('hidden');
         pubBtn.disabled = false;
         badge.className = 'pill pill-ok';
-        badge.textContent = 'Walidacja OK';
+        badge.textContent = 'Wszystko poprawne';
       }
 
       const d = data.diff;
       document.getElementById('diff-heading').textContent =
         d.totalDateChanges === 0
-          ? `Porównanie z aktualną wersją (${d.previousVersion}): brak różnic w terminach`
-          : `Porównanie z wersją ${d.previousVersion}: ${d.totalDateChanges} zmian (T1:${d.breakdown.t1Mixed}, T2:${d.breakdown.t2Segregated}, BIO:${d.breakdown.t2Bio}, Choinki:${d.breakdown.t2Trees}, Gabaryty:${d.breakdown.t3Bulky})`;
+          ? `Porównanie z obecną wersją (${d.previousVersion}): brak różnic w terminach`
+          : `Wykryto ${d.totalDateChanges} zmian względem wersji ${d.previousVersion} (Zmieszane: ${d.breakdown.t1Mixed}, Segregowane: ${d.breakdown.t2Segregated}, BIO: ${d.breakdown.t2Bio}, Choinki: ${d.breakdown.t2Trees}, Gabaryty: ${d.breakdown.t3Bulky})`;
 
       const diffList = document.getElementById('diff-list');
       if (d.sampleDiffs?.length) {
@@ -1077,14 +1464,27 @@
     document.getElementById('publish-btn').addEventListener('click', async () => {
       if (!lastConvertedDataset) return;
 
+      const annTitle = document.getElementById('pub-ann-title').value.trim();
+      const annBody = document.getElementById('pub-ann-body').value.trim();
+      const annSeverity = document.getElementById('pub-ann-severity').value;
+      const annExpires = document.getElementById('pub-ann-expires').value.trim();
+      const hasAnnouncement = Boolean(annTitle && annBody);
+      const pubScope = pubRegionPicker.getScope();
+      const pubTargets = pubScope === 'selected' ? pubRegionPicker.getSelectedIds() : [];
+
+      if (hasAnnouncement && pubScope === 'selected' && pubTargets.length === 0) {
+        showAlert('publish-status', 'err', 'Zaznacz co najmniej jeden rejon dla dołączonego komunikatu albo wybierz „Wszyscy mieszkańcy gminy”.');
+        return;
+      }
+
       const warnings = lastConvertedMeta?.warnings || [];
       const totalChanges = lastConvertedMeta?.diff?.totalDateChanges;
       const confirmNotes = [];
       if (warnings.length > 0) {
-        confirmNotes.push(`Wykryto ostrzeżenia (${warnings.length}):\n- ${warnings.join('\n- ')}`);
+        confirmNotes.push(`Uwagi (${warnings.length}):\n- ${warnings.join('\n- ')}`);
       }
       if (totalChanges === 0) {
-        confirmNotes.push('Nie wykryto żadnych zmian w terminach względem aktualnej wersji.');
+        confirmNotes.push('Nie wykryto żadnych zmian w terminach względem obecnej wersji.');
       }
       if (confirmNotes.length > 0) {
         if (!window.confirm(`${confirmNotes.join('\n\n')}\n\nCzy na pewno opublikować wersję ${lastConvertedDataset.version}?`)) {
@@ -1097,12 +1497,6 @@
       btn.textContent = 'Publikowanie...';
       hideEl('publish-status');
 
-      const annTitle = document.getElementById('pub-ann-title').value.trim();
-      const annBody = document.getElementById('pub-ann-body').value.trim();
-      const annSeverity = document.getElementById('pub-ann-severity').value;
-      const annExpires = document.getElementById('pub-ann-expires').value.trim();
-      const hasAnnouncement = Boolean(annTitle && annBody);
-
       try {
         const data = await apiFetch('/api/publish', {
           method: 'POST',
@@ -1110,7 +1504,13 @@
           body: JSON.stringify({
             dataset: lastConvertedDataset,
             announcement: hasAnnouncement
-              ? { title: annTitle, body: annBody, severity: annSeverity, expiresAt: annExpires || undefined }
+              ? {
+                  title: annTitle,
+                  body: annBody,
+                  severity: annSeverity,
+                  expiresAt: annExpires || undefined,
+                  targetLocationIds: pubTargets,
+                }
               : undefined,
           }),
         });
@@ -1119,19 +1519,20 @@
           document.getElementById('pub-ann-body').value = '';
           document.getElementById('pub-ann-severity').value = 'info';
           document.getElementById('pub-ann-expires').value = '';
+          pubRegionPicker.reset();
         }
         if (hasAnnouncement && !data.pushSent) {
           showAlert(
             'publish-status',
             'warn',
-            `Opublikowano wersję ${data.version} (rok ${data.year}) i zapisano komunikat, ale push FCM nie został wysłany${data.pushError ? `: ${data.pushError}` : '.'}`
+            `Opublikowano harmonogram ${data.version} (rok ${data.year}) i zapisano komunikat, ale nie udało się wysłać powiadomienia na telefony${data.pushError ? `: ${data.pushError}` : '.'}`
           );
         } else {
-          const pushInfo = hasAnnouncement ? ' Powiadomienie push FCM zostało wysłane.' : '';
+          const pushInfo = hasAnnouncement ? ' Powiadomienie zostało wysłane na telefony.' : '';
           showAlert(
             'publish-status',
             'ok',
-            `Opublikowano wersję ${data.version} (rok ${data.year})! Wszystkie aplikacje EkoTarnowo pobiorą ją automatycznie.${pushInfo}`
+            `Gotowe! Opublikowano harmonogram ${data.version} (rok ${data.year}). Aplikacje mieszkańców zaktualizują się automatycznie.${pushInfo}`
           );
         }
         await loadDashboard();
@@ -1139,7 +1540,7 @@
         showAlert('publish-status', 'err', err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Opublikuj dla wszystkich aplikacji';
+        btn.textContent = 'Opublikuj nowy harmonogram';
       }
     });
 
@@ -1149,29 +1550,50 @@
       const body = document.getElementById('new-ann-body').value.trim();
       const severity = document.getElementById('new-ann-severity').value;
       const expiresAt = document.getElementById('new-ann-expires').value.trim();
+      const targetScope = newRegionPicker.getScope();
+      const targetLocationIds = targetScope === 'selected' ? newRegionPicker.getSelectedIds() : [];
+
+      if (targetScope === 'selected' && targetLocationIds.length === 0) {
+        showAlert('ann-status', 'err', 'Zaznacz co najmniej jeden rejon lub wybierz „Wszyscy mieszkańcy gminy”.');
+        return;
+      }
       if (!title || !body) {
         showAlert('ann-status', 'err', 'Wpisz tytuł i treść komunikatu.');
         return;
       }
       const btn = document.getElementById('add-ann-btn');
       btn.disabled = true;
+      btn.textContent = 'Wysyłanie...';
       hideEl('ann-status');
       try {
         const data = await apiFetch('/api/announcements', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, body, severity, expiresAt: expiresAt || undefined }),
+          body: JSON.stringify({
+            title,
+            body,
+            severity,
+            expiresAt: expiresAt || undefined,
+            targetScope,
+            targetLocationIds,
+          }),
         });
         document.getElementById('new-ann-title').value = '';
         document.getElementById('new-ann-body').value = '';
         document.getElementById('new-ann-expires').value = '';
+        newRegionPicker.reset();
+
+        const scopeText =
+          targetLocationIds.length > 0
+            ? `dla ${targetLocationIds.length} wybranych rejonów`
+            : 'dla wszystkich mieszkańców';
         if (data.pushSent) {
-          showAlert('ann-status', 'ok', `Opublikowano komunikat i wysłano push FCM (wersja harmonogramu: ${data.version}).`);
+          showAlert('ann-status', 'ok', `Opublikowano komunikat ${scopeText} i wysłano powiadomienie na telefony.`);
         } else {
           showAlert(
             'ann-status',
             'warn',
-            `Zapisano komunikat (wersja harmonogramu: ${data.version}), ale push FCM nie został wysłany${data.pushError ? `: ${data.pushError}` : '.'}`
+            `Zapisano komunikat ${scopeText}, ale powiadomienie na telefony nie zostało wysłane${data.pushError ? `: ${data.pushError}` : '.'}`
           );
         }
         await loadDashboard();
@@ -1179,6 +1601,7 @@
         showAlert('ann-status', 'err', err.message);
       } finally {
         btn.disabled = false;
+        btn.textContent = 'Opublikuj i wyślij komunikat';
       }
     });
 
@@ -1189,8 +1612,8 @@
       }
       hideEl('ann-status');
       try {
-        const data = await apiFetch(`/api/announcements/${encodeURIComponent(id)}`, { method: 'DELETE' });
-        showAlert('ann-status', 'ok', `Usunięto komunikat (wersja harmonogramu: ${data.version}).`);
+        await apiFetch(`/api/announcements/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        showAlert('ann-status', 'ok', 'Komunikat został usunięty.');
         await loadDashboard();
       } catch (err) {
         showAlert('ann-status', 'err', err.message);
@@ -1201,7 +1624,7 @@
     async function initFirebase() {
       try {
         const res = await fetch('/api/firebase-config');
-        if (!res.ok) throw new Error('Brak konfiguracji Firebase na serwerze.');
+        if (!res.ok) throw new Error('Brak konfiguracji logowania na serwerze.');
         const cfg = await res.json();
         const app = initializeApp(cfg);
         auth = getAuth(app);

@@ -8,6 +8,7 @@ import '../models/schedule_dataset.dart';
 import '../models/waste_models.dart';
 import 'home_widget_service.dart';
 import 'notification_service.dart';
+import 'push_messaging_service.dart';
 import 'schedule_sync_service.dart';
 
 class AppState extends ChangeNotifier {
@@ -69,7 +70,7 @@ class AppState extends ChangeNotifier {
   WasteLocation get location => _dataset.findById(_locationId);
 
   List<ScheduleAnnouncement> get activeAnnouncements =>
-      _dataset.activeAnnouncements(now);
+      _dataset.activeAnnouncements(now, locationId: _locationId);
 
   bool get isDatasetOutdated => _dataset.year < now.year;
 
@@ -200,8 +201,10 @@ class AppState extends ChangeNotifier {
         if (_onboardingCompleted) {
           await _syncBackgroundServices();
           for (final announcement in result.newAnnouncements) {
-            await NotificationService.instance
-                .showAnnouncementNotification(announcement);
+            if (announcement.appliesToLocation(_locationId)) {
+              await NotificationService.instance
+                  .showAnnouncementNotification(announcement);
+            }
           }
         }
       }
@@ -336,6 +339,7 @@ class AppState extends ChangeNotifier {
       config: _widgetConfig,
       now: now,
     );
+    await PushMessagingService.instance.syncLocationTopic(_locationId);
     notifyListeners();
   }
 }

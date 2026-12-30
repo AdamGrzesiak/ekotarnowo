@@ -9,13 +9,15 @@ class ScheduleAnnouncement {
     required this.body,
     this.severity = 'info',
     this.expiresAt,
+    this.targetLocationIds = const [],
   });
 
   final String id;
   final String title;
   final String body;
-  final String severity; // 'info' | 'warning'
+  final String severity; // 'info' | 'warning' | 'urgent'
   final String? expiresAt; // YYYY-MM-DD
+  final List<String> targetLocationIds; // empty = all locations
 
   bool isActiveOn(DateTime refDate) {
     if (expiresAt == null || expiresAt!.isEmpty) return true;
@@ -26,21 +28,35 @@ class ScheduleAnnouncement {
     return !today.isAfter(exp);
   }
 
+  bool appliesToLocation(String locationId) {
+    if (targetLocationIds.isEmpty) return true;
+    return targetLocationIds.contains(locationId);
+  }
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'title': title,
         'body': body,
         'severity': severity,
         if (expiresAt != null) 'expiresAt': expiresAt,
+        if (targetLocationIds.isNotEmpty) 'targetLocationIds': targetLocationIds,
       };
 
   factory ScheduleAnnouncement.fromJson(Map<String, dynamic> json) {
+    final rawTargets = json['targetLocationIds'];
+    final targets = rawTargets is List
+        ? rawTargets
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList()
+        : const <String>[];
     return ScheduleAnnouncement(
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       body: json['body']?.toString() ?? '',
       severity: json['severity']?.toString() ?? 'info',
       expiresAt: json['expiresAt']?.toString(),
+      targetLocationIds: targets,
     );
   }
 }
@@ -92,8 +108,17 @@ class ScheduleDataset {
 
   late final List<LocationSearchEntry> searchIndex = _buildSearchIndex();
 
-  List<ScheduleAnnouncement> activeAnnouncements(DateTime now) =>
-      announcements.where((a) => a.isActiveOn(now)).toList();
+  List<ScheduleAnnouncement> activeAnnouncements(
+    DateTime now, {
+    String? locationId,
+  }) =>
+      announcements
+          .where(
+            (a) =>
+                a.isActiveOn(now) &&
+                (locationId == null || a.appliesToLocation(locationId)),
+          )
+          .toList();
 
   WasteLocation findById(String? id) {
     return locations.firstWhere(

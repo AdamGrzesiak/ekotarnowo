@@ -619,7 +619,45 @@ function validateDataset(data) {
   return errors;
 }
 
-function diffTable(oldTable, newTable) {
+const POLISH_MONTH_LABELS = [
+  'styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec',
+  'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień',
+];
+
+function buildFriendlyKeyLabels(schedule) {
+  const t1Map = {};
+  const t2Map = {};
+  const t3Map = {};
+  for (const loc of schedule?.locations || []) {
+    const shortName = loc.shortName || loc.name || loc.id;
+    if (loc.t1Key) {
+      t1Map[loc.t1Key] = t1Map[loc.t1Key] || [];
+      if (!t1Map[loc.t1Key].includes(shortName)) t1Map[loc.t1Key].push(shortName);
+    }
+    if (loc.t2Key) {
+      t2Map[loc.t2Key] = t2Map[loc.t2Key] || [];
+      if (!t2Map[loc.t2Key].includes(shortName)) t2Map[loc.t2Key].push(shortName);
+    }
+    for (const t3k of loc.t3Keys || []) {
+      t3Map[t3k] = t3Map[t3k] || [];
+      if (!t3Map[t3k].includes(shortName)) t3Map[t3k].push(shortName);
+    }
+  }
+  const summarize = (map) => {
+    const out = {};
+    for (const [k, names] of Object.entries(map)) {
+      out[k] = names.length <= 3 ? names.join(', ') : `${names.slice(0, 2).join(', ')} (+${names.length - 2})`;
+    }
+    return out;
+  };
+  return {
+    t1: summarize(t1Map),
+    t2: summarize(t2Map),
+    t3: summarize(t3Map),
+  };
+}
+
+function diffTable(oldTable, newTable, categoryLabel, keyLabels = {}) {
   const keys = new Set([...Object.keys(oldTable || {}), ...Object.keys(newTable || {})]);
   let changedCells = 0;
   const details = [];
@@ -627,19 +665,24 @@ function diffTable(oldTable, newTable) {
     const a = oldTable?.[key];
     const b = newTable?.[key];
     if (JSON.stringify(a) !== JSON.stringify(b)) {
+      const friendlyName = keyLabels[key] || key;
       if (Array.isArray(a) && Array.isArray(b) && a.length === 12 && b.length === 12) {
         for (let m = 0; m < 12; m++) {
           if (JSON.stringify(a[m]) !== JSON.stringify(b[m])) {
             changedCells++;
             if (details.length < 8) {
-              details.push(`${key} (${ROMAN_MONTHS[m]}): [${(a[m] || []).join(',')}] → [${(b[m] || []).join(',')}]`);
+              const oldStr = (a[m] || []).join(', ') || 'brak';
+              const newStr = (b[m] || []).join(', ') || 'brak';
+              details.push(`${categoryLabel} · ${friendlyName} (${POLISH_MONTH_LABELS[m]}): ${oldStr} → ${newStr}`);
             }
           }
         }
       } else {
         changedCells++;
         if (details.length < 8) {
-          details.push(`${key}: zmieniono wpisy`);
+          const oldStr = Array.isArray(a) ? a.join(', ') : 'brak';
+          const newStr = Array.isArray(b) ? b.join(', ') : 'brak';
+          details.push(`${categoryLabel} · ${friendlyName}: ${oldStr} → ${newStr}`);
         }
       }
     }
@@ -648,11 +691,12 @@ function diffTable(oldTable, newTable) {
 }
 
 function diffSchedules(oldSchedule, newSchedule) {
-  const t1 = diffTable(oldSchedule?.t1Mixed, newSchedule?.t1Mixed);
-  const t2 = diffTable(oldSchedule?.t2Segregated, newSchedule?.t2Segregated);
-  const bio = diffTable(oldSchedule?.t2Bio, newSchedule?.t2Bio);
-  const trees = diffTable(oldSchedule?.t2Trees, newSchedule?.t2Trees);
-  const t3 = diffTable(oldSchedule?.t3Bulky, newSchedule?.t3Bulky);
+  const labels = buildFriendlyKeyLabels(newSchedule || oldSchedule);
+  const t1 = diffTable(oldSchedule?.t1Mixed, newSchedule?.t1Mixed, 'Zmieszane', labels.t1);
+  const t2 = diffTable(oldSchedule?.t2Segregated, newSchedule?.t2Segregated, 'Segregowane', labels.t2);
+  const bio = diffTable(oldSchedule?.t2Bio, newSchedule?.t2Bio, 'BIO', labels.t2);
+  const trees = diffTable(oldSchedule?.t2Trees, newSchedule?.t2Trees, 'Choinki', labels.t2);
+  const t3 = diffTable(oldSchedule?.t3Bulky, newSchedule?.t3Bulky, 'Gabaryty', labels.t3);
 
   const totalChanges =
     t1.changedCells + t2.changedCells + bio.changedCells + trees.changedCells + t3.changedCells;
@@ -1189,7 +1233,7 @@ function buildScheduleResult({
     if (loc.t1Key && !t1Mixed[loc.t1Key]) {
       t1Mixed[loc.t1Key] = Array.from({ length: 12 }, () => []);
       warnings.push(
-        `Brak wiersza ${loc.t1Key} (${loc.name}) w dokumencie — ustawiono puste miesiące dla zachowania kompatybilności.`
+        `W tym dokumencie brak osobnego wiersza dla „${loc.name}” — pozostawiono puste terminy dla zachowania zgodności z aplikacją.`
       );
     }
   }
